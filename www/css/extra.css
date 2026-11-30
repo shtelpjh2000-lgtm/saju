@@ -307,3 +307,13 @@ body.jiOpen{overflow:hidden}body.jiOpen #homeBtn,body.jiOpen .bnav{display:none!
 .bjPick small{font-size:13px;color:#c3141b}
 .bjAgain{width:100%;margin-top:8px;padding:12px;font-size:16px;font-weight:700;border-radius:14px;border:2px dashed #e0a060;background:#fff;color:#8e4a10}
 .bjPicks .bjPick:last-child{grid-column:1/-1}
+
+/* 세 번 두드리기: 지폐 분수 — 옆으로는 일정하게, 위로는 느려지며 솟았다가 점점 빨리 떨어짐(포물선) */
+.tfW{position:fixed;z-index:460;width:0;height:0;pointer-events:none;animation:tfX var(--d) linear both}
+.tfW .tmBill{position:absolute;left:0;top:0;transform-origin:50% 50%;animation:tfY var(--d) linear both,tfO var(--d) linear both}
+@keyframes tfX{from{transform:translateX(0)}to{transform:translateX(var(--dx))}}
+@keyframes tfY{0%{transform:translateY(0) rotate(var(--r0)) rotateY(0) scale(.35);animation-timing-function:cubic-bezier(.33,.67,.67,1)}
+  38%{transform:translateY(var(--up)) rotate(calc(var(--r)*.4)) rotateY(calc(var(--fl)*.4)) scale(.9);animation-timing-function:cubic-bezier(.33,0,.67,.33)}
+  100%{transform:translateY(calc(var(--up) + var(--fall))) rotate(var(--r)) rotateY(var(--fl)) scale(.85)}}
+@keyframes tfO{0%{opacity:0}8%{opacity:1}85%{opacity:1}100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.tfW{display:none}}
