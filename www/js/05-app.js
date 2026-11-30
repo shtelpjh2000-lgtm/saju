@@ -2328,25 +2328,67 @@ const TART={exam:[['seodang','chaek'],['gamchal']],jobget:[['daejang','hojak'],[
   function bjKind(){const Y=new Date().getFullYear();let w='money',lo=1e9;for(const t of Object.keys(BJ)){let v;try{v=scoreOf(t,Y);}catch(e){continue;}if(v<lo){lo=v;w=t;}}return w;}
   const loadImg=src=>new Promise(res=>{const i=new Image();i.onload=()=>res(i);i.onerror=()=>res(null);i.src=src;});
   async function bjCanvas(withImg){const k=bjKind(),B=BJ[k],nm=myName()||'',Y=new Date().getFullYear();
-    const W=720,H=1280,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
-    try{if(document.fonts){await document.fonts.load('700 150px "Noto Serif KR"',B[0]);await document.fonts.ready;}}catch(e){}
-    const bg=g.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#f8e08a');bg.addColorStop(1,'#eec443');g.fillStyle=bg;g.fillRect(0,0,W,H);
-    const RED='#c3141b';g.strokeStyle=RED;g.lineWidth=10;g.strokeRect(34,34,W-68,H-68);g.lineWidth=3;g.strokeRect(54,54,W-108,H-108);
-    const F='"Pretendard Variable","Noto Sans KR",sans-serif',S='"Noto Serif KR","Nanum Myeongjo",serif';g.textAlign='center';g.fillStyle=RED;
-    g.font='800 38px '+F;g.fillText('도깨비 방망이 부적',W/2,130);
-    if(withImg){const im=await loadImg('img/dokkaebi.jpg');if(im)g.drawImage(im,W/2-80,160,160,160);}
-    g.font='700 150px '+S;[...B[0]].forEach((ch,i)=>g.fillText(ch,W/2,470+i*165));
-    g.lineWidth=4;g.beginPath();for(let i=0;i<2;i++){const yy=400+i*360;g.moveTo(110,yy);g.bezierCurveTo(160,yy-60,200,yy+60,150,yy+120);g.moveTo(W-110,yy);g.bezierCurveTo(W-160,yy-60,W-200,yy+60,W-150,yy+120);}g.stroke();
-    g.font='800 40px '+F;g.fillText(B[1],W/2,1110);
-    g.fillStyle='#5a2a0c';g.font='600 30px '+F;g.fillText((nm?nm+' 전용 · ':'')+Y+'년',W/2,1160);
-    g.save();g.translate(W-135,1010);g.rotate(-0.12);g.strokeStyle=RED;g.lineWidth=5;g.strokeRect(-46,-46,92,92);g.fillStyle=RED;g.font='800 30px '+S;g.fillText('鬼',0,-6);g.fillText('福',0,30);g.restore();
-    g.fillStyle='#7a4a1f';g.font='500 22px '+F;g.fillText('휴대폰 배경화면으로 두면 복이 따라온다네',W/2,1212);
+    // 휴대폰 배경화면 크기(1080×2340): 괴황지 종이 + 경면주사(붉은 먹) 붓글씨 + 도장
+    const W=1080,H=2340,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
+    const S='"Noto Serif KR","Nanum Myeongjo","Batang",serif';let gz='';try{gz=yearGZ(Y);}catch(e){}
+    try{if(document.fonts){await document.fonts.load('700 200px "Noto Serif KR"',B[0]+'勅令急如律日月獨脚鬼符本命守護年'+gz);await document.fonts.ready;}}catch(e){}
+    let sd=7;for(const ch of nm+k+Y)sd=(sd*31+ch.charCodeAt(0))>>>0;const rnd=()=>{sd=(sd*1664525+1013904223)>>>0;return sd/4294967296;};
+    // ① 종이: 누런 괴황지, 결·얼룩·티
+    const bg=g.createRadialGradient(W/2,H*0.45,150,W/2,H/2,H*0.72);bg.addColorStop(0,'#f7da7e');bg.addColorStop(0.55,'#efc65a');bg.addColorStop(1,'#c99530');g.fillStyle=bg;g.fillRect(0,0,W,H);
+    for(let i=0;i<7;i++){const x=rnd()*W,y=rnd()*H,rr=140+rnd()*300,sg=g.createRadialGradient(x,y,0,x,y,rr);sg.addColorStop(0,'rgba(150,95,20,.11)');sg.addColorStop(1,'rgba(150,95,20,0)');g.fillStyle=sg;g.fillRect(0,0,W,H);}
+    for(let i=0;i<1800;i++){const x=rnd()*W,y=rnd()*H,l=6+rnd()*46,a=rnd()*Math.PI;g.strokeStyle=(rnd()<.55?'rgba(120,78,18,':'rgba(255,244,200,')+(.05+rnd()*.13)+')';g.lineWidth=.5+rnd()*1.3;g.beginPath();g.moveTo(x,y);g.quadraticCurveTo(x+Math.cos(a)*l/2+rnd()*6,y+Math.sin(a)*l/2+rnd()*6,x+Math.cos(a)*l,y+Math.sin(a)*l);g.stroke();}
+    for(let i=0;i<14000;i++){g.fillStyle='rgba(90,55,10,'+(rnd()*.09)+')';g.fillRect(rnd()*W,rnd()*H,1.6,1.6);}
+    if(withImg){const im=await loadImg('img/dokkaebi.jpg');if(im){const T=document.createElement('canvas');T.width=T.height=660;const tq=T.getContext('2d');tq.drawImage(im,0,0,660,660);tq.globalCompositeOperation='destination-in';const mg=tq.createRadialGradient(330,330,120,330,330,330);mg.addColorStop(0,'#000');mg.addColorStop(1,'rgba(0,0,0,0)');tq.fillStyle=mg;tq.fillRect(0,0,660,660);g.save();g.globalAlpha=.09;g.globalCompositeOperation='multiply';g.drawImage(T,W/2-330,1260-330);g.restore();}}
+    // ② 붉은 먹 층(따로 그려서 마른 붓 자국을 낸 뒤 종이에 스미게)
+    const R=document.createElement('canvas');R.width=W;R.height=H;const q=R.getContext('2d');const RED='#b3121c';q.fillStyle=RED;q.strokeStyle=RED;
+    const bez=(a,b,cc,d,t)=>{const u=1-t;return [u*u*u*a[0]+3*u*u*t*b[0]+3*u*t*t*cc[0]+t*t*t*d[0],u*u*u*a[1]+3*u*u*t*b[1]+3*u*t*t*cc[1]+t*t*t*d[1]];};
+    // 붓: 눌러 시작해서 끝은 가늘게 빠지는 획
+    const brush=(P,w)=>{const m=(P.length-1)/3;for(let s=0;s<m;s++){const a=P[s*3],b=P[s*3+1],cc=P[s*3+2],d=P[s*3+3];const n=Math.max(24,(Math.hypot(b[0]-a[0],b[1]-a[1])+Math.hypot(cc[0]-b[0],cc[1]-b[1])+Math.hypot(d[0]-cc[0],d[1]-cc[1]))/1.2|0);
+      for(let i=0;i<=n;i++){const t=i/n,gt=(s+t)/m,[x,y]=bez(a,b,cc,d,t);const pr=gt<.06?.75+gt*4:1-.72*Math.pow((gt-.06)/.94,1.6);q.beginPath();q.arc(x,y,Math.max(.8,w*pr*(.92+rnd()*.16)),0,7);q.fill();}}};
+    const line=(x0,y0,x1,y1,w)=>{const dx=x1-x0,dy=y1-y0,j=()=>(rnd()-.5)*6;brush([[x0,y0],[x0+dx/3+j(),y0+dy/3+j()],[x0+dx*2/3+j(),y0+dy*2/3+j()],[x1,y1]],w);};
+    const ch=(t,x,y,sz)=>{q.save();q.translate(x,y);q.rotate((rnd()-.5)*.07);q.scale(.94,1.04);q.font='700 '+sz+'px '+S;q.textAlign='center';q.textBaseline='middle';[[0,0],[1.6,.8],[-1.2,1.4],[.6,-1.5]].forEach(([dx,dy],i)=>{q.globalAlpha=i?.35:1;q.fillText(t,dx,dy);});q.globalAlpha=1;
+      q.globalCompositeOperation='destination-out';for(let i=0;i<sz/9;i++){q.globalAlpha=.2+rnd()*.45;q.lineWidth=.6+rnd()*1.6;const yy=(rnd()-.5)*sz*.9,xx=(rnd()-.5)*sz*.8;q.beginPath();q.moveTo(xx,yy);q.lineTo(xx+sz*(.15+rnd()*.3),yy+(rnd()-.5)*6);q.stroke();}q.restore();};
+    // 테두리: 굵은 붓 틀 + 가는 안쪽 줄 + 네 귀 구름 갈고리
+    const o=62;line(o,o,W-o,o,9);line(W-o,o,W-o,H-o,9);line(W-o,H-o,o,H-o,9);line(o,H-o,o,o,9);
+    q.lineWidth=3;q.strokeRect(o+30,o+30,W-2*(o+30),H-2*(o+30));
+    [[o+30,o+30,1,1],[W-o-30,o+30,-1,1],[W-o-30,H-o-30,-1,-1],[o+30,H-o-30,1,-1]].forEach(([x,y,sx,sy])=>brush([[x,y],[x+sx*70,y],[x+sx*70,y+sy*60],[x+sx*40,y+sy*50],[x+sx*20,y+sy*42],[x+sx*28,y+sy*22],[x+sx*44,y+sy*28]],5));
+    // 위: 해·달과 삼태성(세 별)
+    const cy=330;[[W/2-150],[W/2],[W/2+150]].forEach(([x])=>{q.lineWidth=7;q.beginPath();q.arc(x,cy,26,0,7);q.stroke();q.beginPath();q.arc(x,cy,7,0,7);q.fill();});
+    line(W/2-124,cy,W/2-26,cy,4);line(W/2+26,cy,W/2+124,cy,4);
+    [['日',215],['月',W-215]].forEach(([t,x])=>{q.lineWidth=5;q.beginPath();q.arc(x,cy,52,0,7);q.stroke();ch(t,x,cy+3,62);});
+    // 칙령(勅令)과 그 위 비 우(雨) 갓머리 획
+    brush([[250,520],[420,470],[660,470],[830,520],[850,528],[858,556],[846,590]],10);line(250,520,236,585,8);
+    ch('勅',W/2-88,650,150);ch('令',W/2+88,650,150);
+    // 가운데: 본 글자 넷을 한 줄로 잇고, 아래는 꼬리 고리
+    const top=900,gap=245;line(W/2,560,W/2,575,6);line(W/2,735,W/2,top-125,7);
+    [...B[0]].forEach((t,i)=>{const y=top+i*gap;ch(t,W/2,y,225);if(i<3)line(W/2,y+112,W/2,y+gap-112,6);});
+    const ty=top+3*gap+112;brush([[W/2,ty],[W/2,ty+50],[W/2-80,ty+70],[W/2-80,ty+120],[W/2-80,ty+175],[W/2+80,ty+175],[W/2+80,ty+120],[W/2+80,ty+80],[W/2-25,ty+85],[W/2-18,ty+140],[W/2-10,ty+175],[W/2+90,ty+215],[W/2+170,ty+180]],11);
+    // 왼쪽: 북두칠성, 오른쪽: 급급여율령(急急如律令)
+    const BD=[[210,960],[255,1080],[215,1200],[250,1320],[300,1430],[240,1530],[205,1640]];
+    for(let i=0;i<6;i++)line(BD[i][0],BD[i][1],BD[i+1][0],BD[i+1][1],3.5);BD.forEach(([x,y])=>{q.beginPath();q.arc(x,y,15,0,7);q.fill();});
+    '急急如律令'.split('').forEach((t,i)=>ch(t,W-205,1010+i*128,92));
+    // 도장: 獨脚鬼符(독각귀=도깨비) — 붉은 바탕에 글자는 종이색으로 파냄
+    const sx=W/2,sy=2075,ss=160;q.save();q.translate(sx,sy);q.rotate(-.05);q.fillRect(-ss/2,-ss/2,ss,ss);q.globalCompositeOperation='destination-out';q.lineWidth=6;q.strokeRect(-ss/2+12,-ss/2+12,ss-24,ss-24);
+      q.font='700 60px '+S;q.textAlign='center';q.textBaseline='middle';[['獨',33,-33],['脚',33,35],['鬼',-33,-33],['符',-33,35]].forEach(([t,x,y])=>q.fillText(t,x,y));q.restore();
+    // 마른 붓·도장 자국: 군데군데 먹이 덜 묻은 곳
+    q.globalCompositeOperation='destination-out';for(let i=0;i<5200;i++){q.globalAlpha=.25+rnd()*.75;q.beginPath();q.arc(rnd()*W,rnd()*H,.4+rnd()*2.2,0,7);q.fill();}
+    for(let i=0;i<70;i++){q.globalAlpha=.12+rnd()*.25;q.lineWidth=.8+rnd()*2;const x=rnd()*W,y=rnd()*H,a=-.3+rnd()*.6+Math.PI/2*(rnd()<.5?1:0);q.beginPath();q.moveTo(x,y);q.lineTo(x+Math.cos(a)*120,y+Math.sin(a)*120);q.stroke();}
+    q.globalAlpha=1;q.globalCompositeOperation='source-over';
+    g.save();try{g.filter='blur(.7px)';}catch(e){}g.globalAlpha=.55;g.drawImage(R,1.5,1.5);g.restore();
+    g.save();g.globalCompositeOperation='multiply';g.drawImage(R,0,0);g.restore();
+    // 아래 글: 부적 이름, 주인·해
+    g.textAlign='center';g.textBaseline='alphabetic';g.fillStyle='#7d1610';g.font='700 50px '+S;g.fillText(B[1],W/2,2205);
+    g.fillStyle='#6b3a12';g.font='700 32px '+S;g.fillText((nm?nm+' 本命 · ':'')+Y+(gz?' '+gz+'年':'년')+' 守護',W/2,2255);
+    // 접은 자국(세로 한 번, 가로 두 번)과 가장자리 그늘
+    const fold=(x0,y0,x1,y1)=>{g.lineWidth=2;g.strokeStyle='rgba(90,55,10,.16)';g.beginPath();g.moveTo(x0,y0);g.lineTo(x1,y1);g.stroke();g.strokeStyle='rgba(255,246,210,.28)';g.beginPath();g.moveTo(x0+2,y0+2);g.lineTo(x1+2,y1+2);g.stroke();};
+    fold(W/2+3,0,W/2-2,H);fold(0,H/3,W,H/3+4);fold(0,H*2/3,W,H*2/3-3);
+    const vg=g.createRadialGradient(W/2,H/2,H*.32,W/2,H/2,H*.62);vg.addColorStop(0,'rgba(80,45,5,0)');vg.addColorStop(1,'rgba(80,45,5,.32)');g.fillStyle=vg;g.fillRect(0,0,W,H);
     return {c,B,k};}
   async function bjMake(){let r=await bjCanvas(true);try{r.c.toDataURL();}catch(e){r=await bjCanvas(false);}return r;}
   let bjLast=null;
   document.addEventListener('click',async e=>{const b=e.target.closest('.bjGo');if(!b||!base)return;b.disabled=true;b.textContent='부적 쓰는 중… 뚝딱!';
     try{bjLast=await bjMake();const out=b.parentNode.querySelector('.bjOut');
-      out.innerHTML='<img class="bjImg" alt="도깨비 부적" src="'+bjLast.c.toDataURL('image/jpeg',.9)+'"><p class="bjSay">'+softTone('올해 자네한테 제일 필요한 건 <b>'+bjLast.B[2]+'</b> 기운이라, <b>'+bjLast.B[1]+'</b>을 써 주었네. 배경화면으로 두고 복을 불러 보게.')+'</p><button type="button" class="bjShare">💾 부적 저장·보내기</button>';
+      out.innerHTML='<img class="bjImg" alt="도깨비 부적" src="'+bjLast.c.toDataURL('image/jpeg',.9)+'"><p class="bjSay">'+softTone('올해 자네한테 제일 필요한 건 <b>'+bjLast.B[2]+'</b> 기운이라, <b>'+bjLast.B[1]+'</b>을 붉은 먹으로 써 주었네. 저장해서 휴대폰 배경화면으로 두고 복을 불러 보게.')+'</p><button type="button" class="bjShare">💾 부적 저장·보내기</button>';
       b.style.display='none';}catch(err){console.warn(err);b.disabled=false;b.textContent='🧧 나만의 도깨비 부적 받기';}});
   document.addEventListener('click',e=>{if(!e.target.closest('.bjShare')||!bjLast)return;shareCanvas(bjLast.c,'방망이 도깨비가 써 준 내 부적이야 🧧 「'+bjLast.B[1]+'」 너도 받아 봐 → https://shtelpjh2000-lgtm.github.io/saju/','dokkaebi-bujeok.jpg');});
 
