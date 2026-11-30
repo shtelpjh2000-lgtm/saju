@@ -2324,10 +2324,11 @@ const TART={exam:[['seodang','chaek'],['gamchal']],jobget:[['daejang','hojak'],[
       ttak.chime();const w=b.closest('.bokWrap');b.outerHTML=softTone(bokRes(st));w.classList.add('pop');},450);});
 
   // ── ③ 나만의 도깨비 부적(올해 제일 약한 일을 메워 주는 부적, 배경화면·공유용) ──
-  const BJ={money:['招財進寶','막힌 재물 길 뚫는 부적','재물'],promo:['官運亨通','일·자리 문 여는 부적','일'],people:['人緣和合','귀인 불러오는 부적','사람'],health:['百病消滅','몸 지켜 주는 부적','건강']};
-  function bjKind(){const Y=new Date().getFullYear();let w='money',lo=1e9;for(const t of Object.keys(BJ)){let v;try{v=scoreOf(t,Y);}catch(e){continue;}if(v<lo){lo=v;w=t;}}return w;}
+  const BJ={money:['招財進寶','막힌 재물 길 뚫는 부적','재물'],promo:['官運亨通','일·자리 문 여는 부적','일'],people:['人緣和合','귀인 불러오는 부적','사람'],health:['百病消滅','몸 지켜 주는 부적','건강'],exam:['學業成就','시험·공부 붙여 주는 부적','합격'],love:['姻緣成就','좋은 인연 이어 주는 부적','인연'],biz:['生意興隆','장사·사업 번창 부적','사업'],home:['家和萬事','집안 화목하게 하는 부적','화목'],safe:['出入平安','오가는 길 지켜 주는 부적','안전'],wish:['萬事亨通','모든 일 술술 풀리는 부적','소원']};
+  const BJE={money:'💰',promo:'🏅',people:'🤝',health:'💪',exam:'📚',love:'💕',biz:'🏪',home:'🏡',safe:'🚗',wish:'🌟'};
+  function bjKind(){const Y=new Date().getFullYear();let w='money',lo=1e9;for(const t of ['money','promo','people','health']){let v;try{v=scoreOf(t,Y);}catch(e){continue;}if(v<lo){lo=v;w=t;}}return w;}
   const loadImg=src=>new Promise(res=>{const i=new Image();i.onload=()=>res(i);i.onerror=()=>res(null);i.src=src;});
-  async function bjCanvas(withImg){const k=bjKind(),B=BJ[k],nm=myName()||'',Y=new Date().getFullYear();
+  async function bjCanvas(withImg,k0){const k=k0||bjKind(),B=BJ[k],nm=myName()||'',Y=new Date().getFullYear();
     // 휴대폰 배경화면 크기(1080×2340): 괴황지 종이 + 경면주사(붉은 먹) 붓글씨 + 도장
     const W=1080,H=2340,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
     const S='"Noto Serif KR","Nanum Myeongjo","Batang",serif';let gz='';try{gz=yearGZ(Y);}catch(e){}
@@ -2408,12 +2409,16 @@ const TART={exam:[['seodang','chaek'],['gamchal']],jobget:[['daejang','hojak'],[
       g.save();g.globalCompositeOperation='destination-in';g.drawImage(M,0,0);g.restore();
       g.save();g.globalCompositeOperation='destination-over';g.fillStyle='#1c120b';g.fillRect(0,0,W,H);g.restore();}
     return {c,B,k};}
-  async function bjMake(){let r=await bjCanvas(true);try{r.c.toDataURL();}catch(e){r=await bjCanvas(false);}return r;}
+  async function bjMake(k){let r=await bjCanvas(true,k);try{r.c.toDataURL();}catch(e){r=await bjCanvas(false,k);}return r;}
   let bjLast=null;
-  document.addEventListener('click',async e=>{const b=e.target.closest('.bjGo');if(!b||!base)return;b.disabled=true;b.textContent='부적 쓰는 중… 뚝딱!';
-    try{bjLast=await bjMake();const out=b.parentNode.querySelector('.bjOut');
-      out.innerHTML='<img class="bjImg" alt="도깨비 부적" src="'+bjLast.c.toDataURL('image/jpeg',.9)+'"><p class="bjSay">'+softTone('올해 자네한테 제일 필요한 건 <b>'+bjLast.B[2]+'</b> 기운이라, <b>'+bjLast.B[1]+'</b>을 붉은 먹으로 써 주었네. 저장해서 휴대폰 배경화면으로 두고 복을 불러 보게.')+'</p><button type="button" class="bjWall">🖼️ 바로 배경화면으로 쓰기</button><div class="bjWallPick" hidden><button type="button" data-w="both">홈·잠금 둘 다</button><button type="button" data-w="home">홈 화면만</button><button type="button" data-w="lock">잠금 화면만</button><button type="button" data-w="sys" class="bjSys">📲 휴대폰 설정 화면으로</button></div><p class="bjWallMsg"></p><button type="button" class="bjShare">💾 부적 저장·보내기</button>';
-      b.style.display='none';}catch(err){console.warn(err);b.disabled=false;b.textContent='🧧 나만의 도깨비 부적 받기';}});
+  // 부적 고르기: 바라는 걸 고르면 그 부적을 써 줌(도깨비 추천 = 올해 제일 약한 일)
+  const bjPickHtml=()=>{const rec=bjKind();const ks=[rec,...Object.keys(BJ).filter(k=>k!==rec)];
+    return '<p class="bjQ">무엇을 불러올 부적을 써 줄까?</p><div class="bjPicks">'+ks.map(k=>'<button type="button" class="bjPick'+(k===rec?' rec':'')+'" data-k="'+k+'">'+(k===rec?'<small>⭐ 도깨비 추천</small>':'')+BJE[k]+' '+BJ[k][2]+'<em>'+BJ[k][0]+'</em></button>').join('')+'</div>';};
+  document.addEventListener('click',e=>{const b=e.target.closest('.bjGo,.bjAgain');if(!b||!base)return;const w=b.closest('.bjWrap'),out=w.querySelector('.bjOut');out.innerHTML=bjPickHtml();w.querySelector('.bjGo').style.display='none';out.scrollIntoView({behavior:'smooth',block:'nearest'});});
+  document.addEventListener('click',async e=>{const b=e.target.closest('.bjPick');if(!b||!base)return;const k=b.dataset.k,rec=bjKind(),out=b.closest('.bjOut');out.querySelectorAll('.bjPick').forEach(x=>x.disabled=true);b.innerHTML='부적 쓰는 중… 뚝딱!';
+    try{bjLast=await bjMake(k);
+      out.innerHTML='<img class="bjImg" alt="도깨비 부적" src="'+bjLast.c.toDataURL('image/jpeg',.9)+'"><p class="bjSay">'+softTone((k===rec?'올해 자네한테 제일 필요한 건 <b>'+bjLast.B[2]+'</b> 기운이라, ':'자네가 바라는 <b>'+bjLast.B[2]+'</b> 기운을 불러오도록 ')+'<b>'+bjLast.B[1]+'</b>을 붉은 먹으로 써 주었네. 저장해서 휴대폰 배경화면으로 두고 복을 불러 보게.')+'</p><button type="button" class="bjWall">🖼️ 바로 배경화면으로 쓰기</button><div class="bjWallPick" hidden><button type="button" data-w="both">홈·잠금 둘 다</button><button type="button" data-w="home">홈 화면만</button><button type="button" data-w="lock">잠금 화면만</button><button type="button" data-w="sys" class="bjSys">📲 휴대폰 설정 화면으로</button></div><p class="bjWallMsg"></p><button type="button" class="bjShare">💾 부적 저장·보내기</button>';
+      out.insertAdjacentHTML('beforeend','<button type="button" class="bjAgain">🔁 다른 부적 고르기</button>');}catch(err){console.warn(err);out.innerHTML=bjPickHtml();}});
   // 바로 배경화면: 앱은 배경화면 플러그인으로 바로 설정, 웹은 그림을 저장하고 설정하는 법을 알려 줌
   document.addEventListener('click',async e=>{const C=window.Capacitor,nat=C&&C.isNativePlatform&&C.isNativePlatform();
     const wb=e.target.closest('.bjWall');if(wb&&bjLast){const box=wb.parentNode,msg=box.querySelector('.bjWallMsg');
@@ -2736,7 +2741,7 @@ ttak.mini=function(cb,say,auto){if(window.__noTtak){cb&&cb();return;}const BG=do
   const end=ms=>setTimeout(()=>{o.classList.remove('on');setTimeout(()=>o.remove(),220);cb&&cb();},ms);
   if(auto){setTimeout(()=>strike((say||'')+' 뚝딱!'),150);end(1100);return;}
   let done=false;o.addEventListener('click',ev=>{ev.stopPropagation();if(done)return;done=true;strike('<b>'+(say?say+' 뚝딱!':'뚝딱!')+'</b>');try{ttak.chime();}catch(e){}end(850);});};
-{const ACT=[['.bokGo','복 나와라'],['.bjGo','부적 나와라'],['.famGo','서열 나와라'],['#ghGo','궁합 나와라'],['#askGo','답 나와라'],['#jmStart','이름 나와라'],['.qaQ','풀이 나와라']];
+{const ACT=[['.bokGo','복 나와라'],['.bjPick','부적 나와라'],['.famGo','서열 나와라'],['#ghGo','궁합 나와라'],['#askGo','답 나와라'],['#jmStart','이름 나와라'],['.qaQ','풀이 나와라']];
   document.addEventListener('click',e=>{if(window.__noTtak)return;for(const [sel,say] of ACT){const b=e.target.closest(sel);if(!b)continue;
     if(b.__tt){b.__tt=false;return;}if(sel==='.qaQ'&&b.closest('.qaI.open'))return;if(sel==='#askGo'&&!($('askQ').value||'').trim())return;
     e.preventDefault();e.stopImmediatePropagation();ttak.mini(()=>{b.__tt=true;b.click();},say);return;}},true);}

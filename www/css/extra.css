@@ -291,3 +291,12 @@ body.jiOpen{overflow:hidden}body.jiOpen #homeBtn,body.jiOpen .bnav{display:none!
 @keyframes tmBill{0%{transform:translate(0,0) rotate(0) scale(.3);opacity:0}15%{opacity:1}70%{opacity:1}100%{transform:translate(var(--dx),calc(var(--dy) + 260px)) rotate(var(--r)) scale(1);opacity:0}}
 #ttakMini .tmSay b{color:#c3141b}
 #ttakMini .tmIn{cursor:pointer}
+/* 부적 고르기 */
+.bjQ{font-size:18px;font-weight:800;text-align:center;margin:2px 0 10px;color:var(--ink)}
+.bjPicks{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:6px}
+.bjPick{padding:12px 6px;font-size:17px;font-weight:800;border-radius:14px;border:2px solid #f1b98a;background:#fffdf7;color:#7d1610;display:flex;flex-direction:column;align-items:center;gap:2px}
+.bjPick em{font-style:normal;font-family:"Noto Serif KR",serif;font-size:14px;color:#b3121c;letter-spacing:2px}
+.bjPick.rec{grid-column:1/-1;border-color:#c3141b;background:linear-gradient(135deg,#fff4e0,#ffe2d6)}
+.bjPick small{font-size:13px;color:#c3141b}
+.bjAgain{width:100%;margin-top:8px;padding:12px;font-size:16px;font-weight:700;border-radius:14px;border:2px dashed #e0a060;background:#fff;color:#8e4a10}
+.bjPicks .bjPick:last-child{grid-column:1/-1}
