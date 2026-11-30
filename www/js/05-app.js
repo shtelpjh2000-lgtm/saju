@@ -2377,7 +2377,7 @@ const TART={exam:[['seodang','chaek'],['gamchal']],jobget:[['daejang','hojak'],[
     for(let i=0;i<6;i++)line(BD[i][0],BD[i][1],BD[i+1][0],BD[i+1][1],3.5);BD.forEach(([x,y])=>{q.beginPath();q.arc(x,y,15,0,7);q.fill();});
     [...ZP[zb]].forEach((t,i)=>ch(t,mx(W-205),1000+i*150,100));
     if(ani){[[235,'a'],[W-235,'z']].forEach(([x,kd])=>{const y=1845;q.lineWidth=6;q.beginPath();q.arc(x,y,112,0,7);q.stroke();q.lineWidth=2.5;q.beginPath();q.arc(x,y,98,0,7);q.stroke();
-      if(kd==='a'){q.drawImage(ani,x-96,y-96,192,192);q.drawImage(ani,x-95,y-96,192,192);}else{ch('子丑寅卯辰巳午未申酉戌亥'[zb],x,y-18,96);q.font='700 38px '+S;q.textAlign='center';q.textBaseline='middle';q.fillText(ZH[zb]+'年生',x,y+58);}});}
+      if(kd==='a'){q.drawImage(ani,x-96,y-96,192,192);q.drawImage(ani,x-95,y-96,192,192);}else{ch('子丑寅卯辰巳午未申酉戌亥'[zb],x,y-20,92);q.save();q.font='700 34px '+S;q.textAlign='center';q.textBaseline='middle';q.fillText(ZH[zb]+'年生',x,y+50,140);q.restore();}});}
     // 도장: 獨脚鬼符(독각귀=도깨비) — 붉은 바탕에 글자는 종이색으로 파냄
     const sx=W/2,sy=2010,ss=156;q.save();q.translate(sx,sy);q.rotate(-.05);q.fillRect(-ss/2,-ss/2,ss,ss);q.globalCompositeOperation='destination-out';q.lineWidth=6;q.strokeRect(-ss/2+12,-ss/2+12,ss-24,ss-24);
       q.font='700 60px '+S;q.textAlign='center';q.textBaseline='middle';[['獨',33,-33],['脚',33,35],['鬼',-33,-33],['符',-33,35]].forEach(([t,x,y])=>q.fillText(t,x,y));q.restore();
