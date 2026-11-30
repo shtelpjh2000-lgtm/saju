@@ -2722,6 +2722,20 @@ const ttak=(()=>{let ac=null;const A=()=>{try{ac=ac||new (window.AudioContext||w
   $('go').addEventListener('click',()=>setTimeout(()=>{if(!base||$('err').style.display!=='none')return;const I=base.input,k=[I.name,I.y,I.m,I.d,I.h,I.mi,I.sex].join('|');
     if(k!==lastKey&&!window.__noTtak){lastKey=k;open();}},0));
   return {hit,chime,open};})();
+// ── 작은 뚝딱: 버튼으로 뭔가를 할 때마다 도깨비 벽돌을 방망이로 두 번 뚝딱 → 다음 화면 ──
+ttak.mini=function(cb,say){if(window.__noTtak){cb&&cb();return;}const BG=document.querySelector('#ttakMini');if(BG)BG.remove();
+  const o=document.createElement('div');o.id='ttakMini';o.innerHTML='<div class="tmIn"><div class="tmBox"><img src="img/dokkaebi.jpg" alt="" class="tmDk"><svg viewBox="0 0 80 200" class="tmBang" aria-hidden="true"><rect x="33" y="118" width="14" height="78" rx="6" fill="#5a3a20"/><path d="M14 34 Q40 -4 66 34 L58 124 Q40 134 22 124 Z" fill="#7a5232"/><g fill="#d8d2c4"><circle cx="28" cy="50" r="5"/><circle cx="52" cy="50" r="5"/><circle cx="40" cy="78" r="5"/><circle cx="28" cy="104" r="5"/><circle cx="52" cy="104" r="5"/></g></svg></div><p class="tmSay">'+(say||'뚝딱!')+'</p></div>';
+  document.body.appendChild(o);requestAnimationFrame(()=>o.classList.add('on'));
+  const box=o.querySelector('.tmBox'),sp=o.querySelector('.tmSay'),W=['뚝딱!','뚝딱!!'];
+  [0,420].forEach((t,i)=>setTimeout(()=>{try{ttak.hit();}catch(e){}box.classList.remove('hit');void box.offsetWidth;box.classList.add('hit');sp.textContent=i?(say?say+' 뚝딱!!':'뚝딱!!'):W[0];
+    for(let k=0;k<4;k++){const c=document.createElement('span');c.className='tkCoin';c.textContent=['🪙','✨'][k%2];c.style.setProperty('--dx',(Math.random()*160-80)+'px');c.style.setProperty('--dy',(-60-Math.random()*90)+'px');o.querySelector('.tmIn').appendChild(c);setTimeout(()=>c.remove(),800);}},t+120));
+  setTimeout(()=>{o.classList.remove('on');setTimeout(()=>o.remove(),220);cb&&cb();},1050);};
+{const ACT=[['.bokGo','복 나와라'],['.bjGo','부적 나와라'],['.famGo','서열 나와라'],['#ghGo','궁합 나와라'],['#askGo','답 나와라'],['#jmStart','이름 나와라'],['.qaQ','풀이 나와라']];
+  document.addEventListener('click',e=>{if(window.__noTtak)return;for(const [sel,say] of ACT){const b=e.target.closest(sel);if(!b)continue;
+    if(b.__tt){b.__tt=false;return;}if(sel==='.qaQ'&&b.closest('.qaI.open'))return;if(sel==='#askGo'&&!($('askQ').value||'').trim())return;
+    e.preventDefault();e.stopImmediatePropagation();ttak.mini(()=>{b.__tt=true;b.click();},say);return;}},true);}
+// 앱을 처음 열 때도 한 번 뚝딱
+window.addEventListener('load',()=>{try{if(!sessionStorage.getItem('hm.tm')){sessionStorage.setItem('hm.tm','1');setTimeout(()=>ttak.mini(null,'어서 오게'),300);}}catch(e){}});
 // ── 이름을 넣고 운을 본 사람은 저장해 두기(우리 집 서열에 쓰임) ──
 $('go').addEventListener('click',()=>setTimeout(()=>{if(!base||!base.input.name||$('err').style.display!=='none')return;try{const it=profileOf(base.input);
   const list=loadSaved().filter(s=>!(s.d===it.d&&s.t===it.t&&s.name===it.name));list.unshift(it);localStorage.setItem(KEY,JSON.stringify(list.slice(0,30)));drawSaved();}catch(e){}},0));

@@ -269,3 +269,16 @@ body.jiOpen{overflow:hidden}body.jiOpen #homeBtn,body.jiOpen .bnav{display:none!
 .bjWallPick{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}.bjWallPick .bjSys{flex-basis:100%}.bjWallPick[hidden]{display:none}
 .bjWallPick button{flex:1;padding:12px 4px;font-size:15px;font-weight:700;border-radius:12px;border:2px solid #c3141b;background:#fff8ec;color:#8e1b12}
 .bjWallMsg{font-size:15px;line-height:1.5;margin:0 0 8px;color:var(--ink)}.bjWallMsg:empty{display:none}
+/* 작은 뚝딱(버튼 누를 때마다) */
+#ttakMini{position:fixed;inset:0;z-index:450;display:flex;align-items:center;justify-content:center;background:rgba(30,16,40,.45);opacity:0;transition:opacity .2s;pointer-events:all}
+#ttakMini.on{opacity:1}
+#ttakMini .tmIn{position:relative;background:#fffaf0;border:3px solid #ffd27a;border-radius:24px;padding:16px 22px 10px;text-align:center;box-shadow:0 12px 40px rgba(60,20,0,.35)}
+#ttakMini .tmBox{position:relative;width:132px;height:132px;margin:0 auto}
+#ttakMini .tmDk{width:132px;height:132px;border-radius:14px;object-fit:cover;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+#ttakMini .tmBang{position:absolute;right:-30px;top:-34px;width:46px;height:115px;transform-origin:50% 95%;transform:rotate(38deg)}
+#ttakMini .tmBox.hit .tmBang{animation:tmSwing .36s ease}
+#ttakMini .tmBox.hit .tmDk{animation:tmShake .36s ease}
+@keyframes tmSwing{0%{transform:rotate(38deg)}35%{transform:rotate(-32deg)}55%{transform:rotate(-26deg)}100%{transform:rotate(38deg)}}
+@keyframes tmShake{0%,100%{transform:scale(1)}40%{transform:scale(.93) rotate(-2deg)}60%{transform:scale(1.05) rotate(1deg)}}
+#ttakMini .tmSay{margin:8px 0 0;font-size:21px;font-weight:900;color:#c3141b}
+#ttakMini .tkCoin{position:absolute;left:50%;top:40%;font-size:22px;animation:coin .8s ease-out forwards}
