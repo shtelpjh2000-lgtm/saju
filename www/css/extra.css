@@ -266,6 +266,6 @@ body.jiOpen{overflow:hidden}body.jiOpen #homeBtn,body.jiOpen .bnav{display:none!
 .pWhy{display:block;margin-top:4px;font-size:13.5px;color:var(--mute)}
 /* 부적 바로 배경화면 */
 .bjWall{width:100%;padding:14px;font-size:18px;font-weight:800;border-radius:14px;border:0;margin:0 0 8px;color:#fff;background:linear-gradient(135deg,#8e1b12,#c3141b)}
-.bjWallPick{display:flex;gap:6px;margin:0 0 8px}.bjWallPick[hidden]{display:none}
+.bjWallPick{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}.bjWallPick .bjSys{flex-basis:100%}.bjWallPick[hidden]{display:none}
 .bjWallPick button{flex:1;padding:12px 4px;font-size:15px;font-weight:700;border-radius:12px;border:2px solid #c3141b;background:#fff8ec;color:#8e1b12}
 .bjWallMsg{font-size:15px;line-height:1.5;margin:0 0 8px;color:var(--ink)}.bjWallMsg:empty{display:none}

@@ -2401,7 +2401,7 @@ const TART={exam:[['seodang','chaek'],['gamchal']],jobget:[['daejang','hojak'],[
   let bjLast=null;
   document.addEventListener('click',async e=>{const b=e.target.closest('.bjGo');if(!b||!base)return;b.disabled=true;b.textContent='부적 쓰는 중… 뚝딱!';
     try{bjLast=await bjMake();const out=b.parentNode.querySelector('.bjOut');
-      out.innerHTML='<img class="bjImg" alt="도깨비 부적" src="'+bjLast.c.toDataURL('image/jpeg',.9)+'"><p class="bjSay">'+softTone('올해 자네한테 제일 필요한 건 <b>'+bjLast.B[2]+'</b> 기운이라, <b>'+bjLast.B[1]+'</b>을 붉은 먹으로 써 주었네. 저장해서 휴대폰 배경화면으로 두고 복을 불러 보게.')+'</p><button type="button" class="bjWall">🖼️ 바로 배경화면으로 쓰기</button><div class="bjWallPick" hidden><button type="button" data-w="both">홈·잠금 둘 다</button><button type="button" data-w="home">홈 화면만</button><button type="button" data-w="lock">잠금 화면만</button></div><p class="bjWallMsg"></p><button type="button" class="bjShare">💾 부적 저장·보내기</button>';
+      out.innerHTML='<img class="bjImg" alt="도깨비 부적" src="'+bjLast.c.toDataURL('image/jpeg',.9)+'"><p class="bjSay">'+softTone('올해 자네한테 제일 필요한 건 <b>'+bjLast.B[2]+'</b> 기운이라, <b>'+bjLast.B[1]+'</b>을 붉은 먹으로 써 주었네. 저장해서 휴대폰 배경화면으로 두고 복을 불러 보게.')+'</p><button type="button" class="bjWall">🖼️ 바로 배경화면으로 쓰기</button><div class="bjWallPick" hidden><button type="button" data-w="both">홈·잠금 둘 다</button><button type="button" data-w="home">홈 화면만</button><button type="button" data-w="lock">잠금 화면만</button><button type="button" data-w="sys" class="bjSys">📲 휴대폰 설정 화면으로</button></div><p class="bjWallMsg"></p><button type="button" class="bjShare">💾 부적 저장·보내기</button>';
       b.style.display='none';}catch(err){console.warn(err);b.disabled=false;b.textContent='🧧 나만의 도깨비 부적 받기';}});
   // 바로 배경화면: 앱은 배경화면 플러그인으로 바로 설정, 웹은 그림을 저장하고 설정하는 법을 알려 줌
   document.addEventListener('click',async e=>{const C=window.Capacitor,nat=C&&C.isNativePlatform&&C.isNativePlatform();
@@ -2410,9 +2410,11 @@ const TART={exam:[['seodang','chaek'],['gamchal']],jobget:[['daejang','hojak'],[
       else{const a=document.createElement('a');a.href=bjLast.c.toDataURL('image/jpeg',.92);a.download='dokkaebi-bujeok.jpg';document.body.appendChild(a);a.click();a.remove();
         msg.innerHTML='부적 그림을 저장했네. <b>갤러리(사진)</b>에서 부적을 열고 <b>⋮ → 배경화면으로 설정</b>을 누르면 되네. (앱에서는 버튼 한 번에 바로 바뀌네)';}
       return;}
-    const pb=e.target.closest('.bjWallPick button');if(pb&&bjLast){const box=pb.parentNode.parentNode,msg=box.querySelector('.bjWallMsg');msg.textContent='배경화면 바꾸는 중… 뚝딱!';
-      try{const WP=C.registerPlugin('Wallpaper');await WP.set({data:bjLast.c.toDataURL('image/jpeg',.92).split(',')[1],where:pb.dataset.w});msg.innerHTML='✅ <b>'+pb.textContent+'</b> 배경화면을 부적으로 바꿨네! 휴대폰 화면을 한번 보게.';pb.parentNode.hidden=true;}
-      catch(err){msg.textContent='배경화면을 못 바꿨네. 아래 저장 버튼으로 저장한 뒤 갤러리에서 배경화면으로 설정해 주게.';}}});
+    const pb=e.target.closest('.bjWallPick button');if(pb&&bjLast){const box=pb.parentNode.parentNode,msg=box.querySelector('.bjWallMsg'),WP=C.registerPlugin('Wallpaper'),data=bjLast.c.toDataURL('image/jpeg',.92).split(',')[1];
+      if(pb.dataset.w==='sys'){try{await WP.open({data});msg.innerHTML='휴대폰 배경화면 설정 화면을 열었네. 거기서 <b>적용</b>(또는 홈·잠금 고르기)을 누르면 되네.';}catch(err){msg.textContent='설정 화면을 못 열었네. 아래 저장 버튼으로 저장한 뒤 갤러리에서 배경화면으로 설정해 주게. ('+((err&&err.message)||err)+')';}return;}
+      msg.textContent='배경화면 바꾸는 중… 뚝딱!';
+      try{await WP.set({data,where:pb.dataset.w});msg.innerHTML='✅ <b>'+pb.textContent+'</b> 배경화면을 부적으로 바꿨네! 휴대폰 화면을 한번 보게. 그대로라면 아래 <b>📲 휴대폰 설정 화면으로</b>를 눌러 주게.';}
+      catch(err){msg.textContent='바로 바꾸기가 막혀 있어서 휴대폰 배경화면 설정 화면을 열겠네… ('+((err&&err.message)||err)+')';try{await WP.open({data});}catch(e2){msg.textContent='배경화면을 못 바꿨네. 아래 저장 버튼으로 저장한 뒤 갤러리에서 배경화면으로 설정해 주게.';}}}});
   document.addEventListener('click',e=>{if(!e.target.closest('.bjShare')||!bjLast)return;shareCanvas(bjLast.c,'방망이 도깨비가 써 준 내 부적이야 🧧 「'+bjLast.B[1]+'」 너도 받아 봐 → https://shtelpjh2000-lgtm.github.io/saju/','dokkaebi-bujeok.jpg');});
 
   // ── ④ 우리 집 도깨비 서열(저장된 가족으로 올해 순위) ──
