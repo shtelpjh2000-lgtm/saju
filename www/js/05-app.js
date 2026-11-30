@@ -2410,7 +2410,9 @@ const TART={exam:[['seodang','chaek'],['gamchal']],jobget:[['daejang','hojak'],[
       else{const a=document.createElement('a');a.href=bjLast.c.toDataURL('image/jpeg',.92);a.download='dokkaebi-bujeok.jpg';document.body.appendChild(a);a.click();a.remove();
         msg.innerHTML='부적 그림을 저장했네. <b>갤러리(사진)</b>에서 부적을 열고 <b>⋮ → 배경화면으로 설정</b>을 누르면 되네. (앱에서는 버튼 한 번에 바로 바뀌네)';}
       return;}
-    const pb=e.target.closest('.bjWallPick button');if(pb&&bjLast){const box=pb.parentNode.parentNode,msg=box.querySelector('.bjWallMsg'),WP=C.registerPlugin('Wallpaper'),data=bjLast.c.toDataURL('image/jpeg',.92).split(',')[1];
+    const pb=e.target.closest('.bjWallPick button');if(pb&&bjLast){const box=pb.parentNode.parentNode,msg=box.querySelector('.bjWallMsg');msg.textContent='잠깐만, 뚝딱 하는 중…';let WP=null,data='';
+      try{WP=(C.Plugins&&C.Plugins.Wallpaper)||(C.registerPlugin&&C.registerPlugin('Wallpaper'));data=bjLast.c.toDataURL('image/jpeg',.92).split(',')[1];}catch(err){msg.textContent='배경화면 기능을 못 불렀네. 아래 저장 버튼으로 저장한 뒤 갤러리에서 배경화면으로 설정해 주게. ('+((err&&err.message)||err)+')';return;}
+      if(!WP){msg.textContent='배경화면 기능을 못 찾았네. 아래 저장 버튼으로 저장한 뒤 갤러리에서 배경화면으로 설정해 주게.';return;}
       if(pb.dataset.w==='sys'){try{await WP.open({data});msg.innerHTML='휴대폰 배경화면 설정 화면을 열었네. 거기서 <b>적용</b>(또는 홈·잠금 고르기)을 누르면 되네.';}catch(err){msg.textContent='설정 화면을 못 열었네. 아래 저장 버튼으로 저장한 뒤 갤러리에서 배경화면으로 설정해 주게. ('+((err&&err.message)||err)+')';}return;}
       msg.textContent='배경화면 바꾸는 중… 뚝딱!';
       try{await WP.set({data,where:pb.dataset.w});msg.innerHTML='✅ <b>'+pb.textContent+'</b> 배경화면을 부적으로 바꿨네! 휴대폰 화면을 한번 보게. 그대로라면 아래 <b>📲 휴대폰 설정 화면으로</b>를 눌러 주게.';}
