@@ -264,3 +264,8 @@ body.jiOpen{overflow:hidden}body.jiOpen #homeBtn,body.jiOpen .bnav{display:none!
 .noTimeW{margin:0 0 12px;padding:12px 14px;border-radius:14px;background:#fff3cd;border:2px solid #ffcf5c;font-size:16.5px;line-height:1.6;color:#5a4300}.noTimeW b{color:#b25e00}
 .hWhy{margin:-6px 0 12px;font-size:14px;color:var(--mute);text-align:center}
 .pWhy{display:block;margin-top:4px;font-size:13.5px;color:var(--mute)}
+/* 부적 바로 배경화면 */
+.bjWall{width:100%;padding:14px;font-size:18px;font-weight:800;border-radius:14px;border:0;margin:0 0 8px;color:#fff;background:linear-gradient(135deg,#8e1b12,#c3141b)}
+.bjWallPick{display:flex;gap:6px;margin:0 0 8px}.bjWallPick[hidden]{display:none}
+.bjWallPick button{flex:1;padding:12px 4px;font-size:15px;font-weight:700;border-radius:12px;border:2px solid #c3141b;background:#fff8ec;color:#8e1b12}
+.bjWallMsg{font-size:15px;line-height:1.5;margin:0 0 8px;color:var(--ink)}.bjWallMsg:empty{display:none}

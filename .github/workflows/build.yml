@@ -63,6 +63,9 @@ jobs:
           sed -i 's|<manifest xmlns:android="http://schemas.android.com/apk/res/android">|<manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools">\n    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" tools:node="remove" />|' android/app/src/main/AndroidManifest.xml
           # 말로 묻기: 마이크 권한 + 음성 인식 서비스 찾기
           sed -i 's|</manifest>|    <uses-permission android:name="android.permission.RECORD_AUDIO" />\n    <queries><intent><action android:name="android.speech.RecognitionService" /></intent></queries>\n</manifest>|' android/app/src/main/AndroidManifest.xml
+          # 부적을 바로 배경화면으로: 배경화면 권한 + 우리 플러그인(android-extra) 넣기
+          sed -i 's|</manifest>|    <uses-permission android:name="android.permission.SET_WALLPAPER" />\n</manifest>|' android/app/src/main/AndroidManifest.xml
+          cp android-extra/WallpaperPlugin.java android-extra/MainActivity.java android/app/src/main/java/com/hongmyeongguk/app/
           head -4 android/app/src/main/AndroidManifest.xml
           tail -4 android/app/src/main/AndroidManifest.xml
           # 버전 번호를 빌드 번호로 올려서 업데이트가 되게 해요

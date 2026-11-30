@@ -16,6 +16,7 @@ const url = 'file://' + require('path').resolve(__dirname, '../www/index.html');
   for (const c of ['.hPast', '.bokGo', '.bjGo', '.famWrap', '.withGo']) if (!(await pg.$('#heroCard ' + c))) errs.push('첫 화면 카드에 없음: ' + c);
   await pg.click('#heroCard .hPast button[data-pa=y]'); await pg.click('#heroCard .bokGo'); await pg.waitForTimeout(700); if (!(await pg.$('#heroCard .bokRes'))) errs.push('오늘의 방망이 결과 안 나옴');
   await pg.click('#heroCard .bjGo'); for (let i = 0; i < 16 && !(await pg.$('#heroCard .bjImg')); i++) await pg.waitForTimeout(500); if (!(await pg.$('#heroCard .bjImg'))) errs.push('부적 그림 안 나옴');
+  if (!(await pg.$('#heroCard .bjWall'))) errs.push('바로 배경화면 버튼 없음'); else { await pg.click('#heroCard .bjWall'); await pg.waitForTimeout(300); if (!/배경화면/.test(await pg.evaluate(() => document.querySelector('#heroCard .bjWallMsg').innerText))) errs.push('배경화면 안내가 안 나옴'); }
   // 방망이 뚝딱 화면: 세 번 두드리면 닫힘
   await pg.evaluate(() => { window.__noTtak = false; document.body.classList.add('formOpen'); }); await pg.fill('#nm', '뚝딱'); await pg.click('#go'); await pg.waitForTimeout(400);
   if (!(await pg.$('#ttak'))) errs.push('방망이 뚝딱 화면 안 나옴'); else { for (let i = 0; i < 3; i++) { await pg.click('.tkBtn'); await pg.waitForTimeout(200); } await pg.waitForTimeout(1800); if (await pg.$('#ttak')) errs.push('세 번 두드려도 안 닫힘'); }
