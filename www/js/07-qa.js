@@ -7,7 +7,7 @@
   who.querySelector('button').addEventListener('click',()=>{B.classList.add('formOpen');$('form').scrollIntoView({behavior:'smooth',block:'start'});});
   $('go').addEventListener('click',()=>setTimeout(()=>{if(base)B.classList.remove('formOpen');},0));
   const card=document.createElement('div');card.className='card';card.id='qaCard';
-  card.innerHTML='<h2 class="qaH"><img class="dkIco" src="img/dokkaebi.jpg" alt=""> 무엇이 궁금한가?</h2><p class="qaSub">궁금한 걸 누르면 바로 아래에 풀어 주겠네. 다시 누르면 닫혀.</p><div id="qaList"></div><p class="note qaNote">※ 전통 역학 원리로 본 재미·참고용 풀이예요. 건강·돈·법률 같은 중요한 결정은 꼭 전문가와 상의하세요.<br>도깨비 그림: 국립중앙박물관 소장 백제 산수귀문전(공공누리 제1유형)</p>';
+  card.innerHTML='<h2 class="qaH"><img class="dkIco" src="img/dokkaebi.jpg" alt=""> 무엇이 궁금한가?</h2><p class="qaSub">궁금한 걸 누르면 바로 아래에 풀어 주겠네. 다시 누르면 닫혀.</p><div id="qaList"></div><p class="note qaNote">※ 전통 역학 원리로 본 재미·참고용 풀이예요. 건강·돈·법률 같은 중요한 결정은 꼭 전문가와 상의하세요.<br>도깨비 그림: 국립중앙박물관 소장 백제 산수귀문전(공공누리 제1유형) · 부적 띠 그림: OpenMoji(CC BY-SA 4.0)</p>';
   $('ctl').insertAdjacentElement('afterend',card);
   const hero=document.createElement('div');hero.className='card';hero.id='heroCard';who.insertAdjacentElement('afterend',hero);let heroOf=null;
   const sec=k=>[...$('reading').querySelectorAll('[data-sec="'+k+'"]')].filter(e=>!e.matches('p.note'));

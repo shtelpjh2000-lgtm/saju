@@ -2338,7 +2338,11 @@ const TART={exam:[['seodang','chaek'],['gamchal']],jobget:[['daejang','hojak'],[
     for(let i=0;i<7;i++){const x=rnd()*W,y=rnd()*H,rr=140+rnd()*300,sg=g.createRadialGradient(x,y,0,x,y,rr);sg.addColorStop(0,'rgba(150,95,20,.11)');sg.addColorStop(1,'rgba(150,95,20,0)');g.fillStyle=sg;g.fillRect(0,0,W,H);}
     for(let i=0;i<1800;i++){const x=rnd()*W,y=rnd()*H,l=6+rnd()*46,a=rnd()*Math.PI;g.strokeStyle=(rnd()<.55?'rgba(120,78,18,':'rgba(255,244,200,')+(.05+rnd()*.13)+')';g.lineWidth=.5+rnd()*1.3;g.beginPath();g.moveTo(x,y);g.quadraticCurveTo(x+Math.cos(a)*l/2+rnd()*6,y+Math.sin(a)*l/2+rnd()*6,x+Math.cos(a)*l,y+Math.sin(a)*l);g.stroke();}
     for(let i=0;i<14000;i++){g.fillStyle='rgba(90,55,10,'+(rnd()*.09)+')';g.fillRect(rnd()*W,rnd()*H,1.6,1.6);}
-    if(withImg){const im=await loadImg('img/dokkaebi.jpg');if(im){const T=document.createElement('canvas');T.width=T.height=660;const tq=T.getContext('2d');tq.drawImage(im,0,0,660,660);tq.globalCompositeOperation='destination-in';const mg=tq.createRadialGradient(330,330,120,330,330,330);mg.addColorStop(0,'#000');mg.addColorStop(1,'rgba(0,0,0,0)');tq.fillStyle=mg;tq.fillRect(0,0,660,660);g.save();g.globalAlpha=.09;g.globalCompositeOperation='multiply';g.drawImage(T,W/2-330,1260-330);g.restore();}}
+    // 띠(태어난 해 지지)마다 다른 부적: 동물 그림·위 무늬·옆 글귀·귀 장식·좌우 배치
+    const zb=Math.max(0,'子丑寅卯辰巳午未申酉戌亥'.indexOf((base&&base.pillars&&base.pillars[0]&&base.pillars[0][1])||'子'));
+    const ZH=['鼠','牛','虎','兎','龍','蛇','馬','羊','猴','鷄','狗','豬'],ZP=['子鼠護身','丑牛積福','猛虎鎭宅','月兎長生','靑龍昇天','金蛇守財','天馬行空','吉羊開泰','靈猴獻壽','金鷄報曉','神犬守門','金豚招福'];
+    let ani=null;if(withImg){const im=await loadImg('img/zodiac/'+zb+'.svg');if(im){ani=document.createElement('canvas');ani.width=ani.height=720;const a=ani.getContext('2d');a.drawImage(im,0,0,720,720);a.globalCompositeOperation='source-in';a.fillStyle='#b3121c';a.fillRect(0,0,720,720);}}
+    if(ani){g.save();g.globalAlpha=.26;g.globalCompositeOperation='multiply';g.drawImage(ani,W/2-400,1230-400,800,800);g.restore();}
     // ② 붉은 먹 층(따로 그려서 마른 붓 자국을 낸 뒤 종이에 스미게)
     const R=document.createElement('canvas');R.width=W;R.height=H;const q=R.getContext('2d');const RED='#b3121c';q.fillStyle=RED;q.strokeStyle=RED;
     const bez=(a,b,cc,d,t)=>{const u=1-t;return [u*u*u*a[0]+3*u*u*t*b[0]+3*u*t*t*cc[0]+t*t*t*d[0],u*u*u*a[1]+3*u*u*t*b[1]+3*u*t*t*cc[1]+t*t*t*d[1]];};
@@ -2351,10 +2355,15 @@ const TART={exam:[['seodang','chaek'],['gamchal']],jobget:[['daejang','hojak'],[
     // 테두리: 굵은 붓 틀 + 가는 안쪽 줄 + 네 귀 구름 갈고리
     const o=62;line(o,o,W-o,o,9);line(W-o,o,W-o,H-o,9);line(W-o,H-o,o,H-o,9);line(o,H-o,o,o,9);
     q.lineWidth=3;q.strokeRect(o+30,o+30,W-2*(o+30),H-2*(o+30));
-    [[o+30,o+30,1,1],[W-o-30,o+30,-1,1],[W-o-30,H-o-30,-1,-1],[o+30,H-o-30,1,-1]].forEach(([x,y,sx,sy])=>brush([[x,y],[x+sx*70,y],[x+sx*70,y+sy*60],[x+sx*40,y+sy*50],[x+sx*20,y+sy*42],[x+sx*28,y+sy*22],[x+sx*44,y+sy*28]],5));
+    const cv=zb%4;[[o+30,o+30,1,1],[W-o-30,o+30,-1,1],[W-o-30,H-o-30,-1,-1],[o+30,H-o-30,1,-1]].forEach(([x,y,sx,sy])=>cv===1?(()=>{q.beginPath();q.moveTo(x+sx*45,y);q.lineTo(x+sx*90,y+sy*45);q.lineTo(x+sx*45,y+sy*90);q.lineTo(x,y+sy*45);q.closePath();q.lineWidth=5;q.stroke();q.beginPath();q.arc(x+sx*45,y+sy*45,9,0,7);q.fill();})():cv===2?(()=>{q.lineWidth=5;q.beginPath();q.arc(x+sx*48,y+sy*48,34,0,7);q.stroke();q.beginPath();q.arc(x+sx*48,y+sy*48,14,0,7);q.fill();})():cv===3?(()=>{line(x,y+sy*60,x+sx*60,y,6);line(x+sx*20,y+sy*80,x+sx*80,y+sy*20,4);})():brush([[x,y],[x+sx*70,y],[x+sx*70,y+sy*60],[x+sx*40,y+sy*50],[x+sx*20,y+sy*42],[x+sx*28,y+sy*22],[x+sx*44,y+sy*28]],5));
     // 위: 해·달과 삼태성(세 별)
-    const cy=330;[[W/2-150],[W/2],[W/2+150]].forEach(([x])=>{q.lineWidth=7;q.beginPath();q.arc(x,cy,26,0,7);q.stroke();q.beginPath();q.arc(x,cy,7,0,7);q.fill();});
-    line(W/2-124,cy,W/2-26,cy,4);line(W/2+26,cy,W/2+124,cy,4);
+    const cy=330,tv=zb%3;
+    if(tv===0){[[W/2-150],[W/2],[W/2+150]].forEach(([x])=>{q.lineWidth=7;q.beginPath();q.arc(x,cy,26,0,7);q.stroke();q.beginPath();q.arc(x,cy,7,0,7);q.fill();});line(W/2-124,cy,W/2-26,cy,4);line(W/2+26,cy,W/2+124,cy,4);}
+    else if(tv===1){q.lineWidth=7;q.beginPath();q.arc(W/2,cy,70,0,7);q.stroke();q.beginPath();q.arc(W/2,cy-35,35,-Math.PI/2,Math.PI/2);q.arc(W/2,cy+35,35,-Math.PI/2,Math.PI/2,true);q.arc(W/2,cy,70,Math.PI/2,-Math.PI/2);q.fill();
+      q.save();q.globalCompositeOperation='destination-out';q.beginPath();q.arc(W/2,cy-35,10,0,7);q.fill();q.restore();q.beginPath();q.arc(W/2,cy+35,10,0,7);q.fill();
+      line(W/2-200,cy,W/2-90,cy,4);line(W/2+90,cy,W/2+200,cy,4);}
+    else{[[0,1],[1,0],[0,0]].forEach(([b1,b2],r)=>{const y=cy-50+r*50;[[W/2-245,W/2-105],[W/2+105,W/2+245]].forEach(([x0,x1],side)=>{const bk=side?b2:b1;if(bk){line(x0,y,x0+52,y,7);line(x1-52,y,x1,y,7);}else line(x0,y,x1,y,7);});});
+      q.lineWidth=6;q.beginPath();q.arc(W/2,cy,58,0,7);q.stroke();ch(ZH[zb],W/2,cy+4,74);}
     [['日',215],['月',W-215]].forEach(([t,x])=>{q.lineWidth=5;q.beginPath();q.arc(x,cy,52,0,7);q.stroke();ch(t,x,cy+3,62);});
     // 칙령(勅令)과 그 위 비 우(雨) 갓머리 획
     brush([[250,520],[420,470],[660,470],[830,520],[850,528],[858,556],[846,590]],10);line(250,520,236,585,8);
@@ -2364,9 +2373,11 @@ const TART={exam:[['seodang','chaek'],['gamchal']],jobget:[['daejang','hojak'],[
     [...B[0]].forEach((t,i)=>{const y=top+i*gap;ch(t,W/2,y,225);if(i<3)line(W/2,y+112,W/2,y+gap-112,6);});
     const ty=top+3*gap+112;brush([[W/2,ty],[W/2,ty+50],[W/2-80,ty+70],[W/2-80,ty+120],[W/2-80,ty+175],[W/2+80,ty+175],[W/2+80,ty+120],[W/2+80,ty+80],[W/2-25,ty+85],[W/2-18,ty+140],[W/2-10,ty+175],[W/2+90,ty+215],[W/2+170,ty+180]],11);
     // 왼쪽: 북두칠성, 오른쪽: 급급여율령(急急如律令)
-    const BD=[[210,960],[255,1080],[215,1200],[250,1320],[300,1430],[240,1530],[205,1640]];
+    const sw=zb%2?-1:1,mx=x=>sw>0?x:W-x;const BD=[[210,960],[255,1080],[215,1200],[250,1320],[300,1430],[240,1530],[205,1640]].map(([x,y])=>[mx(x),y]);
     for(let i=0;i<6;i++)line(BD[i][0],BD[i][1],BD[i+1][0],BD[i+1][1],3.5);BD.forEach(([x,y])=>{q.beginPath();q.arc(x,y,15,0,7);q.fill();});
-    '急急如律令'.split('').forEach((t,i)=>ch(t,W-205,1010+i*128,92));
+    [...ZP[zb]].forEach((t,i)=>ch(t,mx(W-205),1000+i*150,100));
+    if(ani){[[235,'a'],[W-235,'z']].forEach(([x,kd])=>{const y=1845;q.lineWidth=6;q.beginPath();q.arc(x,y,112,0,7);q.stroke();q.lineWidth=2.5;q.beginPath();q.arc(x,y,98,0,7);q.stroke();
+      if(kd==='a'){q.drawImage(ani,x-96,y-96,192,192);q.drawImage(ani,x-95,y-96,192,192);}else{ch('子丑寅卯辰巳午未申酉戌亥'[zb],x,y-18,96);q.font='700 38px '+S;q.textAlign='center';q.textBaseline='middle';q.fillText(ZH[zb]+'年生',x,y+58);}});}
     // 도장: 獨脚鬼符(독각귀=도깨비) — 붉은 바탕에 글자는 종이색으로 파냄
     const sx=W/2,sy=2010,ss=156;q.save();q.translate(sx,sy);q.rotate(-.05);q.fillRect(-ss/2,-ss/2,ss,ss);q.globalCompositeOperation='destination-out';q.lineWidth=6;q.strokeRect(-ss/2+12,-ss/2+12,ss-24,ss-24);
       q.font='700 60px '+S;q.textAlign='center';q.textBaseline='middle';[['獨',33,-33],['脚',33,35],['鬼',-33,-33],['符',-33,35]].forEach(([t,x,y])=>q.fillText(t,x,y));q.restore();
