@@ -2750,8 +2750,8 @@ ttak.mini=function(cb,say,auto){if(window.__noTtak){cb&&cb();return;}const BG=do
   document.addEventListener('click',e=>{if(window.__noTtak)return;for(const [sel,say] of ACT){const b=e.target.closest(sel);if(!b)continue;
     if(b.__tt){b.__tt=false;return;}if(sel==='.qaQ'&&b.closest('.qaI.open'))return;if(sel==='#askGo'&&!($('askQ').value||'').trim())return;
     e.preventDefault();e.stopImmediatePropagation();ttak.mini(()=>{b.__tt=true;b.click();},say);return;}},true);}
-// 앱을 처음 열 때도 한 번 뚝딱
-window.addEventListener('load',()=>{try{if(!sessionStorage.getItem('hm.tm')){sessionStorage.setItem('hm.tm','1');setTimeout(()=>ttak.mini(null,'어서 오게',true),300);}}catch(e){}});
+// 앱을 처음 열 때: 방망이 세 번 두드리는 화면 → 다 두드리면 첫 화면
+window.addEventListener('load',()=>{try{if(!sessionStorage.getItem('hm.tm')){sessionStorage.setItem('hm.tm','1');if(!window.__noTtak)setTimeout(()=>ttak.open(),250);}}catch(e){}});
 // ── 이름을 넣고 운을 본 사람은 저장해 두기(우리 집 서열에 쓰임) ──
 $('go').addEventListener('click',()=>setTimeout(()=>{if(!base||!base.input.name||$('err').style.display!=='none')return;try{const it=profileOf(base.input);
   const list=loadSaved().filter(s=>!(s.d===it.d&&s.t===it.t&&s.name===it.name));list.unshift(it);localStorage.setItem(KEY,JSON.stringify(list.slice(0,30)));drawSaved();}catch(e){}},0));
