@@ -292,10 +292,10 @@ body.jiOpen{overflow:hidden}body.jiOpen #homeBtn,body.jiOpen .bnav{display:none!
 .tmBill .hol{position:absolute;left:34px;top:0;bottom:0;width:7px;background:linear-gradient(180deg,#e9edf2,#b9c3cf 30%,#f5f7fa 55%,#aab5c2 80%,#e9edf2)}
 .tmBill em{position:absolute;left:47px;top:6px;font:800 9px/1 "Noto Serif KR",serif;color:#7a3e05;font-style:normal}
 .tmBill s{position:absolute;left:46px;bottom:6px;font:800 11px/1 "Noto Serif KR",serif;color:#8a4a10;text-decoration:none}
-@keyframes tmPop{0%{transform:translate(0,0) rotate(var(--r0)) scale(.15);opacity:0}
-  8%{opacity:1;transform:translate(calc(var(--dx)*.15),calc(var(--up)*.55)) rotate(var(--r0)) scale(1.2)}
-  22%{transform:translate(calc(var(--dx)*.4),var(--up)) rotate(calc(var(--r)*.3)) scale(1)}
-  100%{transform:translate(var(--dx),75vh) rotate(var(--r)) scale(.95);opacity:.9}}
+@keyframes tmPop{0%{transform:translate(0,0) rotate(var(--r0)) scale(.1);opacity:0}
+  6%{opacity:1;transform:translate(calc(var(--dx)*.5),calc(var(--up)*.5)) rotate(var(--r0)) scale(1.25)}
+  20%{transform:translate(var(--dx),var(--up)) rotate(calc(var(--r)*.25)) scale(1)}
+  100%{transform:translate(calc(var(--dx)*1.25),70vh) rotate(var(--r)) scale(.95);opacity:.85}}
 #ttakMini .tmSay b{color:#c3141b}
 #ttakMini .tmIn{cursor:pointer}
 /* 부적 고르기 */

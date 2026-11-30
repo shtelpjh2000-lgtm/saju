@@ -2711,6 +2711,7 @@ const ttak=(()=>{let ac=null;const A=()=>{try{ac=ac||new (window.AudioContext||w
     if(type!=='triangle')o.frequency.exponentialRampToValueAtTime(Math.max(40,f*0.4),a.currentTime+t0+dur);g.gain.setValueAtTime(vol||0.5,a.currentTime+t0);g.gain.exponentialRampToValueAtTime(0.001,a.currentTime+t0+dur);o.connect(g);g.connect(a.destination);o.start(a.currentTime+t0);o.stop(a.currentTime+t0+dur+0.02);};
   const buzz=ms=>{try{navigator.vibrate&&navigator.vibrate(ms);}catch(e){}};
   const hit=()=>{tone(150,0,0.18,'sine',0.7);tone(900,0,0.05,'square',0.08);buzz(40);};
+  const pop=()=>{const a=A();if(!a)return;const o=a.createOscillator(),g=a.createGain();o.type='sine';o.frequency.setValueAtTime(520,a.currentTime);o.frequency.exponentialRampToValueAtTime(140,a.currentTime+0.09);g.gain.setValueAtTime(0.9,a.currentTime);g.gain.exponentialRampToValueAtTime(0.001,a.currentTime+0.11);o.connect(g);g.connect(a.destination);o.start();o.stop(a.currentTime+0.13);buzz(25);};
   const chime=()=>{[784,988,1175,1568].forEach((f,i)=>tone(f,i*0.09,0.35,'triangle',0.18));buzz([30,40,30]);};
   const BANG='<svg viewBox="0 0 80 200" class="bangSvg" aria-hidden="true"><defs><linearGradient id="bw" x1="0" x2="1"><stop offset="0" stop-color="#3a2414"/><stop offset=".45" stop-color="#7a5232"/><stop offset="1" stop-color="#2e1b0e"/></linearGradient><radialGradient id="bi" cx="35%" cy="30%"><stop offset="0" stop-color="#cfcabf"/><stop offset="1" stop-color="#4a463f"/></radialGradient></defs><rect x="33" y="118" width="14" height="78" rx="6" fill="url(#bw)"/><path d="M33 128 h14 M33 140 h14" stroke="#1d120a" stroke-width="3"/><path d="M14 34 Q40 -4 66 34 L58 124 Q40 134 22 124 Z" fill="url(#bw)" stroke="#1d120a" stroke-width="3"/><path d="M28 40 Q32 80 30 118 M50 40 Q47 80 50 118" stroke="#2a180b" stroke-width="1.5" fill="none" opacity=".6"/><g fill="url(#bi)" stroke="#2b2824" stroke-width="1.5"><circle cx="30" cy="48" r="6"/><circle cx="50" cy="48" r="6"/><circle cx="40" cy="72" r="6"/><circle cx="28" cy="96" r="5.5"/><circle cx="52" cy="96" r="5.5"/><circle cx="40" cy="116" r="5"/></g></svg>';
   let ov=null,n=0,lastKey='';
@@ -2726,24 +2727,24 @@ const ttak=(()=>{let ac=null;const A=()=>{try{ac=ac||new (window.AudioContext||w
   function close(){if(!ov)return;const o=ov;ov=null;o.classList.remove('on');setTimeout(()=>o.remove(),300);window.scrollTo({top:0,behavior:'smooth'});}
   $('go').addEventListener('click',()=>setTimeout(()=>{if(!base||$('err').style.display!=='none')return;const I=base.input,k=[I.name,I.y,I.m,I.d,I.h,I.mi,I.sex].join('|');
     if(k!==lastKey&&!window.__noTtak){lastKey=k;open();}},0));
-  return {hit,chime,open};})();
+  return {hit,chime,open,pop};})();
 // ── 작은 뚝딱: 버튼으로 뭔가를 할 때마다 도깨비 벽돌을 방망이로 두 번 뚝딱 → 다음 화면 ──
 // 5만원권(그림)이 펑 튀어나옴
 ttak.money=()=>{const N=14;for(let k=0;k<N;k++){const c=document.createElement('span');c.className='tmBill';
     c.innerHTML='<b class="n1">50000</b><i class="pt"></i><u class="hol"></u><em>한국은행</em><s>오만원</s><b class="n2">50000</b>';
-    const up=-(140+Math.random()*260),dx=(Math.random()*2-1)*(80+Math.random()*120);
+    const an=(k/N)*Math.PI*2+Math.random()*0.4,dd=130+Math.random()*150,dx=Math.cos(an)*dd,up=Math.sin(an)*dd-60;
     c.style.setProperty('--dx',dx+'px');c.style.setProperty('--up',up+'px');c.style.setProperty('--r',(Math.random()*720-360)+'deg');c.style.setProperty('--r0',(Math.random()*40-20)+'deg');
-    c.style.animationDelay=(Math.floor(k/3)*90+Math.random()*60)+'ms';c.style.animationDuration=(1.3+Math.random()*.5)+'s';document.body.appendChild(c);setTimeout(()=>c.remove(),2400);}};
+    c.style.animationDelay=(Math.random()*90)+'ms';c.style.animationDuration=(1.3+Math.random()*.5)+'s';document.body.appendChild(c);setTimeout(()=>c.remove(),2400);}};
 ttak.mini=function(cb,say,auto){if(window.__noTtak){cb&&cb();return;}const BG=document.querySelector('#ttakMini');if(BG)BG.remove();
   const o=document.createElement('div');o.id='ttakMini';o.innerHTML='<div class="tmIn"><div class="tmBox"><img src="img/dokkaebi.jpg" alt="" class="tmDk"><svg viewBox="0 0 80 200" class="tmBang" aria-hidden="true"><rect x="33" y="118" width="14" height="78" rx="6" fill="#5a3a20"/><path d="M14 34 Q40 -4 66 34 L58 124 Q40 134 22 124 Z" fill="#7a5232"/><g fill="#d8d2c4"><circle cx="28" cy="50" r="5"/><circle cx="52" cy="50" r="5"/><circle cx="40" cy="78" r="5"/><circle cx="28" cy="104" r="5"/><circle cx="52" cy="104" r="5"/></g></svg></div><p class="tmSay">'+(auto?(say||'뚝딱!'):'👆 눌러서 <b>뚝딱!</b>')+'</p></div>';
   document.body.appendChild(o);requestAnimationFrame(()=>o.classList.add('on'));
   const box=o.querySelector('.tmBox'),sp=o.querySelector('.tmSay');
   // 5만원권이 펑 튀어나옴(그림 지폐)
   const money=ttak.money;
-  const strike=t=>{try{ttak.hit();}catch(e){}box.classList.remove('hit');void box.offsetWidth;box.classList.add('hit');sp.innerHTML=t;money();};
+  const strike=t=>{try{ttak.pop();}catch(e){}box.classList.remove('hit');void box.offsetWidth;box.classList.add('hit');sp.innerHTML=t;money();};
   const end=ms=>setTimeout(()=>{o.classList.remove('on');setTimeout(()=>o.remove(),220);cb&&cb();},ms);
   if(auto){setTimeout(()=>strike((say||'')+' 뚝딱!'),150);end(1100);return;}
-  let done=false;o.addEventListener('click',ev=>{ev.stopPropagation();if(done)return;done=true;strike('<b>'+(say?say+' 뚝딱!':'뚝딱!')+'</b>');try{ttak.chime();}catch(e){}end(850);});};
+  let done=false;o.addEventListener('click',ev=>{ev.stopPropagation();if(done)return;done=true;strike('<b>'+(say?say+' 뚝딱!':'뚝딱!')+'</b>');end(900);});};
 {const ACT=[['.bokGo','복 나와라'],['.bjPick','부적 나와라'],['.famGo','서열 나와라'],['#ghGo','궁합 나와라'],['#askGo','답 나와라'],['#jmStart','이름 나와라'],['.qaQ','풀이 나와라']];
   document.addEventListener('click',e=>{if(window.__noTtak)return;for(const [sel,say] of ACT){const b=e.target.closest(sel);if(!b)continue;
     if(b.__tt){b.__tt=false;return;}if(sel==='.qaQ'&&b.closest('.qaI.open'))return;if(sel==='#askGo'&&!($('askQ').value||'').trim())return;
