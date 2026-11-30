@@ -2729,8 +2729,11 @@ const ttak=(()=>{let ac=null;const A=()=>{try{ac=ac||new (window.AudioContext||w
   return {hit,chime,open};})();
 // ── 작은 뚝딱: 버튼으로 뭔가를 할 때마다 도깨비 벽돌을 방망이로 두 번 뚝딱 → 다음 화면 ──
 // 5만원권(그림)이 펑 튀어나옴
-ttak.money=()=>{for(let k=0;k<7;k++){const c=document.createElement('span');c.className='tmBill';c.innerHTML='<i>50000</i><em>오만원</em>';
-    c.style.setProperty('--dx',(Math.random()*300-150)+'px');c.style.setProperty('--dy',(-120-Math.random()*200)+'px');c.style.setProperty('--r',(Math.random()*120-60)+'deg');c.style.animationDelay=(k*35)+'ms';document.body.appendChild(c);setTimeout(()=>c.remove(),1300);}};
+ttak.money=()=>{const N=14;for(let k=0;k<N;k++){const c=document.createElement('span');c.className='tmBill';
+    c.innerHTML='<b class="n1">50000</b><i class="pt"></i><u class="hol"></u><em>한국은행</em><s>오만원</s><b class="n2">50000</b>';
+    const up=-(140+Math.random()*260),dx=(Math.random()*2-1)*(80+Math.random()*120);
+    c.style.setProperty('--dx',dx+'px');c.style.setProperty('--up',up+'px');c.style.setProperty('--r',(Math.random()*720-360)+'deg');c.style.setProperty('--r0',(Math.random()*40-20)+'deg');
+    c.style.animationDelay=(Math.floor(k/3)*90+Math.random()*60)+'ms';c.style.animationDuration=(1.3+Math.random()*.5)+'s';document.body.appendChild(c);setTimeout(()=>c.remove(),2400);}};
 ttak.mini=function(cb,say,auto){if(window.__noTtak){cb&&cb();return;}const BG=document.querySelector('#ttakMini');if(BG)BG.remove();
   const o=document.createElement('div');o.id='ttakMini';o.innerHTML='<div class="tmIn"><div class="tmBox"><img src="img/dokkaebi.jpg" alt="" class="tmDk"><svg viewBox="0 0 80 200" class="tmBang" aria-hidden="true"><rect x="33" y="118" width="14" height="78" rx="6" fill="#5a3a20"/><path d="M14 34 Q40 -4 66 34 L58 124 Q40 134 22 124 Z" fill="#7a5232"/><g fill="#d8d2c4"><circle cx="28" cy="50" r="5"/><circle cx="52" cy="50" r="5"/><circle cx="40" cy="78" r="5"/><circle cx="28" cy="104" r="5"/><circle cx="52" cy="104" r="5"/></g></svg></div><p class="tmSay">'+(auto?(say||'뚝딱!'):'👆 눌러서 <b>뚝딱!</b>')+'</p></div>';
   document.body.appendChild(o);requestAnimationFrame(()=>o.classList.add('on'));
