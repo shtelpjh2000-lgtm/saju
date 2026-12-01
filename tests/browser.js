@@ -14,7 +14,7 @@ const url = 'file://' + require('path').resolve(__dirname, '../www/index.html');
   if (!(await pg.evaluate(() => { const h = document.querySelector('#heroCard'); return h && h.querySelector('.hTitle b') && h.querySelector('.heroShare') && getComputedStyle(h).display !== 'none'; }))) errs.push('첫 화면 카드 없음');
   // 사람 끌기: 지난 일 맞히기·오늘의 방망이·부적·가족 서열·궁합 링크
   for (const c of ['.hPast', '.bokGo', '.bjGo', '.famWrap', '.withGo']) if (!(await pg.$('#heroCard ' + c))) errs.push('첫 화면 카드에 없음: ' + c);
-  await pg.click('#heroCard .hPast button[data-pa=y]'); await pg.click('#heroCard .bokGo'); await pg.waitForTimeout(700); if (!(await pg.$('#heroCard .bokRes'))) errs.push('오늘의 방망이 결과 안 나옴');
+  await pg.click('#heroCard .bokGo'); await pg.waitForTimeout(700); if (!(await pg.$('#heroCard .bokRes'))) errs.push('오늘의 방망이 결과 안 나옴');
   await pg.click('#heroCard .bjGo'); await pg.waitForTimeout(200); await pg.click('#heroCard .bjPick'); for (let i = 0; i < 16 && !(await pg.$('#heroCard .bjImg')); i++) await pg.waitForTimeout(500); if (!(await pg.$('#heroCard .bjImg'))) errs.push('부적 그림 안 나옴');
   if (!(await pg.$('#heroCard .bjWall'))) errs.push('바로 배경화면 버튼 없음'); else { await pg.click('#heroCard .bjWall'); await pg.waitForTimeout(300); if (!/배경화면/.test(await pg.evaluate(() => document.querySelector('#heroCard .bjWallMsg').innerText))) errs.push('배경화면 안내가 안 나옴'); }
   // 방망이 뚝딱 화면: 세 번 두드리면 닫힘
@@ -22,7 +22,7 @@ const url = 'file://' + require('path').resolve(__dirname, '../www/index.html');
   if (!(await pg.$('#ttak'))) errs.push('방망이 뚝딱 화면 안 나옴'); else { for (let i = 0; i < 3; i++) { await pg.click('.tkBtn'); await pg.waitForTimeout(200); } await pg.waitForTimeout(1800); if (await pg.$('#ttak')) errs.push('세 번 두드려도 안 닫힘'); }
   await pg.evaluate(() => { window.__noTtak = true; });
   // 첫 화면 첫마디는 世宮 팔괘 근거, 지난 일은 行年 근거가 붙어야 함
-  { const h = await pg.evaluate(() => document.getElementById('heroCard').innerText); if (/[宮世鬼]|行年|신수국/.test(h)) errs.push('첫 화면에 어려운 용어가 남음'); if (!/있었지\?/.test(h)) errs.push('지난 일 맞히기 없음'); }
+  { const h = await pg.evaluate(() => document.getElementById('heroCard').innerText); if (/[宮世鬼]|行年|신수국/.test(h)) errs.push('첫 화면에 어려운 용어가 남음'); if (!/있었을 걸세/.test(h)) errs.push('지난 일 맞히기 없음'); }
   if (!(await pg.$('details.optIn #mar'))) errs.push('결혼·자녀·하는 일 선택 칸 없음');
   // 직업: 실제 직업 이름이 나와야 함
   { await pg.click('.qaI[data-k=job] .qaQ'); await pg.waitForTimeout(300); const t = await pg.evaluate(() => document.querySelector('.qaI[data-k=job] .qaA').innerText); if (!/공무원|교사|요리사|사업가|프리랜서/.test(t)) errs.push('직업 이름이 안 나옴'); }

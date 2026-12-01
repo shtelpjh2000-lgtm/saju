@@ -2078,7 +2078,7 @@ const TART={exam:[['seodang','chaek'],['gamchal']],jobget:[['daejang','hojak'],[
     try{const P=v=>String(v).padStart(2,'0'),iso=d=>d.getFullYear()+'-'+P(d.getMonth()+1)+'-'+P(d.getDate());const I=r.input;
       localStorage.setItem('hongmyeongguk.yeogo',JSON.stringify({d:I.y+'-'+P(I.m)+'-'+P(I.d),list:pr.filter(x=>x.c.a).map(x=>({s:iso(x.c.a),e:iso(x.c.b),txt:x.n+' — '+x.c.lab+', '+x.w}))}));}catch(e){}
     heroData={k:A[0],nick,punch,line:L[0].replace(/<[^>]+>/g,''),name:r.input.name||'',Y};
-    try{pastL=pastList();}catch(e){pastL=[];}pastI=0;
+    try{pastL=pastList();}catch(e){pastL=[];}
     return (r.input&&r.input.noTime?'<p class="noTimeW">⏰ 태어난 시를 몰라 낮 12시로 봤네. 태어난 <b>시에 따라 풀이가 많이 달라지니</b>, 시를 알면 훨씬 정확해지네.</p>':'')+'<p class="hPunch">'+punch.replace(/^자네,/,jane()+',')+'</p>'+pastHtml()+'<p class="hTitle"><small>'+Y+'년, '+jane()+'는</small><b>'+nick+'</b><small>일세.</small></p>'+
       L.map(x=>'<p class="hLine">'+x+'</p>').join('')+(window.__mrLine&&window.__mrLine()?'<p class="hLine mrL">'+window.__mrLine()+'</p>':'')+artFig(A[0])+
       (pr.length?'<div class="yeogo"><p class="ygH">도깨비 방망이<small>뚝딱, 복이 나오는 달</small></p>'+pr.map(x=>'<p class="ygI"><b>'+x.n+'</b><span>'+x.c.lab+'<br><small>'+x.w+'</small></span>'+dday(x.c)+'</p>').join('')+'<p class="ygN">그 달이 오면 아침 알림으로 일러 주겠네. (알림을 켜 두게)</p></div>':'')+
@@ -2287,7 +2287,7 @@ const TART={exam:[['seodang','chaek'],['gamchal']],jobget:[['daejang','hojak'],[
   }
   document.addEventListener('click',e=>{if(e.target.closest('.heroShare'))heroShare();});
   // ── ① 도깨비가 지난 일을 맞히는 첫마디(지난 12달 중 각 일이 가장 약했던 달) ──
-  let pastL=[],pastI=0;
+  let pastL=[];
   const SEASON=m=>m>=3&&m<=5?'봄':m>=6&&m<=8?'여름':m>=9&&m<=11?'가을':'겨울';
   const PAST={money:['돈 문제로 속 끓인 일','목돈이 빠져나가 속상했던 일'],promo:['일이나 자리 문제로 마음고생한 일','하던 일이 막혀 답답했던 일'],
     people:['가까운 사람 때문에 서운했던 일','믿었던 사람한테 마음 상한 일'],health:['몸이 무겁고 유난히 지쳤던 일','잔병치레로 고생한 일']};
@@ -2300,13 +2300,9 @@ const TART={exam:[['seodang','chaek'],['gamchal']],jobget:[['daejang','hojak'],[
     for(const [dy,lab] of YRS){const y=Y-dy;if(y-r.input.y<15)continue;let rs,yi;try{rs=sinsu(yearGZ(y));yi=Haeseok.yearly(rs,r.input.sex,y-r.input.y+1);}catch(e){continue;}
       const hp=yi.out.hangPal,k=hp&&rs.lqH[hp];if(!k||!PASTQ[k])continue;o.push({when:lab+'('+y+')',txt:PASTQ[k][y%2]+' 일',k,g:PAL8[hp]?PAL8[hp].g:''});}
     return o;}
-  function pastHtml(){const x=pastL[pastI];if(!x)return '';
-    return '<div class="hPast"><p>🔮 '+(pastI?'그럼 이건 어떤가. ':'')+'<b>'+x.when+'</b>, '+x.txt+' 있었지?</p><div class="hpB"><button type="button" data-pa="y">😮 맞아!</button><button type="button" data-pa="n">🤔 아닌데</button></div></div>';}
-  document.addEventListener('click',e=>{const b=e.target.closest('.hPast button[data-pa]');if(!b)return;const w=b.closest('.hPast');
-    if(b.dataset.pa==='y'){w.innerHTML='<p>🔮 허허, 그럴 줄 알았네. 그 고비는 이미 넘겼으니 걱정 말게. 이제 <b>앞으로 올 복</b> 얘기를 들어 보게.</p>';}
-    else if(pastI<1&&pastL[pastI+1]){pastI++;w.outerHTML=pastHtml();}
-    else{w.innerHTML='<p>🔮 허허, 그만큼 잘 넘기고 살았다는 뜻일세. 자네 복이 그만큼 단단하다는 걸세.</p>';}
-    const n=document.querySelector('#heroCard .hPast');if(n)n.innerHTML=softTone(n.innerHTML);});
+  // 맞아/아닌데 버튼 없이 한 번만 짚고 앞으로 올 복으로 넘어감(아닌데 → 다른 해 다시 짚기는 오히려 믿음이 떨어져서 뺌)
+  function pastHtml(){const x=pastL[0];if(!x)return '';
+    return '<div class="hPast"><p>🔮 <b>'+x.when+'</b>에는 '+x.txt+'이 한두 번쯤 있었을 걸세. 그 고비는 이미 잘 넘겼으니, 이제 <b>앞으로 올 복</b> 얘기를 들어 보게.</p></div>';}
 
   // ── ② 매일 방망이 한 번: 오늘 복(금·은·엽전) + 이어 온 날·모은 엽전 ──
   const BOK='hongmyeongguk.bok';
