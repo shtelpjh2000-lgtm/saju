@@ -2294,8 +2294,10 @@ const TART={exam:[['seodang','chaek'],['gamchal']],jobget:[['daejang','hojak'],[
   // 지난 일: 작년·재작년 신수국의 行年(그해 큰일 자리)에 앉은 육친으로 짚기(기문 규칙)
   const PASTQ={財:['돈이 크게 들고 나는 일로 바빴던','목돈 쓸 일이 생겨 마음 졸인'],官:['일·자리 문제로 마음고생한','윗사람·조직 일로 속 끓인'],鬼:['몸이 무겁고 압박받던','몸이나 마음이 많이 지쳤던'],
     兄:['돈이 새거나 가까운 사람과 부딪힌','경쟁하느라 신경이 곤두섰던'],父:['문서·집·계약 일로 분주했던','집이나 서류 문제로 발품 판'],孫:['자식이나 새 일로 신경 쓴','새로 벌인 일로 정신없던'],世:['내 문제로 혼자 끙끙 앓던','스스로를 돌아보며 갈팡질팡하던']};
-  function pastList(){const Y=new Date().getFullYear(),r=base,o=[];
-    for(const [dy,lab] of [[1,'작년'],[2,'재작년']]){const y=Y-dy;if(y-r.input.y<15)continue;let rs,yi;try{rs=sinsu(yearGZ(y));yi=Haeseok.yearly(rs,r.input.sex,y-r.input.y+1);}catch(e){continue;}
+  // 하반기(7월~)에는 올해도 이미 많이 지나갔으니 올해·작년을, 상반기에는 작년·재작년을 짚는다
+  function pastList(){const now=new Date(),Y=now.getFullYear(),r=base,o=[];
+    const YRS=now.getMonth()>=6?[[0,'올해'],[1,'작년']]:[[1,'작년'],[2,'재작년']];
+    for(const [dy,lab] of YRS){const y=Y-dy;if(y-r.input.y<15)continue;let rs,yi;try{rs=sinsu(yearGZ(y));yi=Haeseok.yearly(rs,r.input.sex,y-r.input.y+1);}catch(e){continue;}
       const hp=yi.out.hangPal,k=hp&&rs.lqH[hp];if(!k||!PASTQ[k])continue;o.push({when:lab+'('+y+')',txt:PASTQ[k][y%2]+' 일',k,g:PAL8[hp]?PAL8[hp].g:''});}
     return o;}
   function pastHtml(){const x=pastL[pastI];if(!x)return '';
