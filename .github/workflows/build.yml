@@ -59,8 +59,7 @@ jobs:
           sed -i 's|<style name="AppTheme" parent="\([^"]*\)">|<style name="AppTheme" parent="\1">\n        <item name="android:forceDarkAllowed">false</item>|' android/app/src/main/res/values/styles.xml
           sed -i 's|<style name="AppTheme.NoActionBar" parent="\([^"]*\)">|<style name="AppTheme.NoActionBar" parent="\1">\n        <item name="android:forceDarkAllowed">false</item>|' android/app/src/main/res/values/styles.xml
           cat android/app/src/main/res/values/styles.xml
-          # 정확한 알람 권한은 빼요 (구글 플레이 심사 대상, 일진 알림은 몇 분 오차면 충분)
-          sed -i 's|<manifest xmlns:android="http://schemas.android.com/apk/res/android">|<manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools">\n    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" tools:node="remove" />|' android/app/src/main/AndroidManifest.xml
+          # 매일 아침 일진 알림이 정해진 시각에 딱 오게 '정확한 알람' 권한을 둬요(알림 플러그인이 넣어 주는 SCHEDULE_EXACT_ALARM, 안드로이드 14부터는 사용자가 '알람 및 리마인더' 허용)
           # 말로 묻기: 마이크 권한 + 음성 인식 서비스 찾기
           sed -i 's|</manifest>|    <uses-permission android:name="android.permission.RECORD_AUDIO" />\n    <queries><intent><action android:name="android.speech.RecognitionService" /></intent></queries>\n</manifest>|' android/app/src/main/AndroidManifest.xml
           # 부적을 바로 배경화면으로: 배경화면 권한 + 우리 플러그인(android-extra) 넣기

@@ -672,7 +672,7 @@ function alLoad(){try{return JSON.parse(localStorage.getItem(AL_KEY)||'null');}c
 function alStore(v){try{localStorage.setItem(AL_KEY,JSON.stringify(v));return true;}catch(e){return false;}}
 function profileOf(I){const p=v=>String(v).padStart(2,'0');return {name:I.name,d:I.y+'-'+p(I.m)+'-'+p(I.d),t:p(I.h)+':'+p(I.mi),sex:I.sex,adj:I.adj.a!==0||I.adj.why.length>0,mar:I.mar||'',kid:I.kid||'',job:I.job||''};}
 function baseFromProfile(pr){const [y,m,d]=pr.d.split('-').map(Number),[h,mi]=pr.t.split(':').map(Number);const ad=pr.adj?autoAdjust(y,m,d):{a:0,why:[]};const r=Gimun.calc(Solar,y,m,d,h,mi,{adjust:ad.a});r.input={y,m,d,h,mi,name:pr.name,sex:pr.sex,adj:ad,mar:pr.mar||'',kid:pr.kid||'',job:pr.job||''};return r;}
-function buildNotifications(al,days){
+function buildNotifications(al,days,exact){
   const keep=base;base=baseFromProfile(al.profile);const cache={},out=[];
   const [hh,mm]=al.time.split(':').map(Number),now=new Date();
   let YG0=null;try{YG0=JSON.parse(localStorage.getItem('hongmyeongguk.yeogo')||'null');}catch(e){}
@@ -684,19 +684,25 @@ function buildNotifications(al,days){
       const g=x.d.g,grade=g>=1.5?'좋음':g>=0.5?'무난·좋음':g<=-1?'주의':'보통';
       const p=v=>String(v).padStart(2,'0');
       const ds=y+'-'+p(m)+'-'+p(d),yg=YG0&&YG0.d===al.profile.d?YG0.list.filter(z=>z.s===ds):[];const pre=yg.length?'🔨 도깨비 방망이 두드릴 달이 왔네! '+yg.map(z=>z.txt).join(' / ')+'\n':'';
-      out.push({id:1000+i,title:(yg.length?'도깨비 방망이 달 · ':'')+(al.profile.name?al.profile.name+'님 ':'')+'오늘의 일진 · '+m+'월 '+d+'일 '+x.d.gz+'일 ('+grade+')',body:pre+x.d.summary,largeBody:pre+x.d.summary,schedule:{at,allowWhileIdle:true},isExactNotification:false,extra:{date:y+'-'+p(m)+'-'+p(d)}});
+      out.push({id:1000+i,title:(yg.length?'도깨비 방망이 달 · ':'')+(al.profile.name?al.profile.name+'님 ':'')+'오늘의 일진 · '+m+'월 '+d+'일 '+x.d.gz+'일 ('+grade+')',body:pre+x.d.summary,largeBody:pre+x.d.summary,schedule:{at,allowWhileIdle:true},isExactNotification:exact!==false,isExactMandatory:false,extra:{date:y+'-'+p(m)+'-'+p(d)}});
     }
   }finally{base=keep;}
   return out;
 }
-async function alSchedule(al){
+// 정해진 시각에 딱 오게: 안드로이드 '알람 및 리마인더'(정확한 알람) 허용이 있어야 함.
+// 사용자가 직접 저장할 때만 허용 화면을 띄우고(ask), 앱을 열 때 자동 재예약은 화면 없이(허용 안 됐으면 그대로 두고 안내)
+async function exactOk(){try{if(!LN.checkExactNotificationSetting)return true;const r=await LN.checkExactNotificationSetting();return !r||r.exact_alarm!=='denied';}catch(e){return true;}}
+async function alSchedule(al,ask){
   if(!LN){return '휴대폰에 앱으로 설치하면 이 설정대로 매일 알림이 와요. (지금 화면은 웹 미리보기라 알림이 오지 않아요.)';}
   let perm=await LN.checkPermissions();if(perm.display!=='granted')perm=await LN.requestPermissions();
   if(perm.display!=='granted')return '알림 권한이 꺼져 있어요. 휴대폰 설정 → 앱 → 도깨비 사주 → 알림을 켜 주세요.';
   const pend=await LN.getPending();if(pend.notifications&&pend.notifications.length)await LN.cancel({notifications:pend.notifications.map(n=>({id:n.id}))});
   if(!al||!al.on)return '알림을 껐어요.';
-  const list=buildNotifications(al,60);await LN.schedule({notifications:list});
-  return '매일 '+al.time+'에 '+(al.profile.name||'이 명국')+'의 일진 알림이 와요. 앱을 열 때마다 앞으로 60일치가 새로 예약돼요.';
+  let ex=await exactOk();
+  if(!ex&&ask&&LN.changeExactNotificationSetting){try{const r=await LN.changeExactNotificationSetting();ex=!r||r.exact_alarm!=='denied';}catch(e){}}
+  const list=buildNotifications(al,60,ex);await LN.schedule({notifications:list});
+  return ex?'매일 '+al.time+'에 딱 맞춰 '+(al.profile.name||'이 명국')+'의 일진 알림이 와요. 앱을 열 때마다 앞으로 60일치가 새로 예약돼요.'
+    :'⚠️ 휴대폰이 "정확한 시간 알림"을 막고 있어서 알림이 '+al.time+'보다 늦게 올 수 있어요. 휴대폰 설정 → 앱 → 도깨비 사주 → "알람 및 리마인더"를 허용한 뒤 저장을 한 번 더 눌러 주세요.';
 }
 function alDraw(){const al=alLoad();$('alOn').checked=!!(al&&al.on);if(al&&al.time)$('alTime').value=al.time;
   $('alMsg').textContent=al&&al.on?('설정된 명국: '+(al.profile.name||'이름 없음')+' '+al.profile.d+' · 매일 '+al.time+(LN?'':' (앱으로 설치하면 알림이 와요)')):'켜면 지금 보고 있는 명국으로 매일 아침 그날 일진을 알려 드려요.';}
@@ -704,7 +710,7 @@ async function alApply(){
   if(!base){$('alMsg').textContent='먼저 명국을 세워 주세요.';return;}
   const al={on:$('alOn').checked,time:$('alTime').value||'09:00',profile:profileOf(base.input)};
   alStore(al);
-  try{$('alMsg').textContent=await alSchedule(al);}catch(e){$('alMsg').textContent='알림 예약 중 문제가 생겼어요: '+e.message;}
+  try{$('alMsg').textContent=await alSchedule(al,true);}catch(e){$('alMsg').textContent='알림 예약 중 문제가 생겼어요: '+e.message;}
 }
 $('alSave').addEventListener('click',alApply);
 $('alOn').addEventListener('change',alApply);
@@ -718,6 +724,7 @@ function openDay(date){
 if(LN){
   try{LN.addListener('localNotificationActionPerformed',e=>{const d=e&&e.notification&&e.notification.extra&&e.notification.extra.date;if(d)openDay(d);});}catch(e){}
   const al=alLoad();if(al&&al.on)alSchedule(al).catch(()=>{});
+  let lastRs=Date.now();document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible'||Date.now()-lastRs<60000)return;lastRs=Date.now();const a=alLoad();if(a&&a.on)alSchedule(a).catch(()=>{});});
 }
 alDraw();
 
