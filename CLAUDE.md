@@ -27,6 +27,8 @@
 - 스크립트는 일반 `<script>`라 전역 변수(`base`, `mode`, `show`, `render`, `$`)를 서로 씀. 순서 바꾸지 말 것.
 - 규칙 근거: `docs/운곡-규칙-요약.md`, 대조 기록·미해결: `docs/참고자료.md`
 
+- 매일 일진 알림(05-app.js `alSchedule`/`buildNotifications`, LocalNotifications 60일치): 정해진 시각에 오도록 정확한 알람(`isExactNotification:true`, `allowWhileIdle`). build.yml은 SCHEDULE_EXACT_ALARM을 지우지 않음. 저장 버튼 누를 때만 '알람 및 리마인더' 허용 화면(`changeExactNotificationSetting`), 앱 열 때·돌아올 때 자동 재예약은 화면 없이(허용 안 됐으면 늦을 수 있다고 안내)
+
 ## 검사 (고친 뒤 꼭)
 - `node tests/check.js` — 운곡 화면 15명 명국 값 1965칸 일치 + 무작위 500명 풀이 오류 없음
 - `node tests/book.js` — 「기문둔갑 원칙」 예시 명국 12개와 책 결론(용신·진용·개운·대운 살성 등) 대조
