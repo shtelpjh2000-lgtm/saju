@@ -718,8 +718,11 @@ function openDay(date){
   const al=alLoad();if(!al)return;const pr=al.profile;
   $('nm').value=pr.name||'';$('d').value=pr.d;$('t').value=pr.t;sex=pr.sex;cal='S';$('adj').checked=pr.adj!==false;profSet(pr);
   [...$('sex').children].forEach(x=>x.classList.toggle('on',x.dataset.v===sex));[...$('cal').children].forEach((x,i)=>x.classList.toggle('on',i===0));
-  base=compute();mode='il';[...$('mode').children].forEach(x=>x.classList.toggle('on',x.dataset.v==='il'));
-  $('yrWrap').style.display='none';$('ilWrap').style.display='block';$('ild').value=date;show();$('out').scrollIntoView();
+  // 알림을 누르고 들어오면: 시작 화면(방망이 세 번)·작은 뚝딱 없이 바로 그날 '오늘 운세' 화면
+  window.__fromNotif=true;try{sessionStorage.setItem('hm.tm','1');}catch(e){}try{typeof ttak!=='undefined'&&ttak.close&&ttak.close();}catch(e){}
+  $('go').click();
+  setTimeout(()=>{$('ild').value=date;const b=$('mode').querySelector('button[data-v="il"]');if(b)b.click();
+    setTimeout(()=>{try{ttak.close&&ttak.close();}catch(e){}const o=[...document.querySelectorAll('#out h2,#out h3')].find(h=>/하루 운|오늘/.test(h.textContent)&&h.offsetParent)||$('out');if(o)o.scrollIntoView({block:'start'});},250);},150);
 }
 if(LN){
   try{LN.addListener('localNotificationActionPerformed',e=>{const d=e&&e.notification&&e.notification.extra&&e.notification.extra.date;if(d)openDay(d);});}catch(e){}
@@ -2732,8 +2735,8 @@ const ttak=(()=>{let ac=null;const A=()=>{try{ac=ac||new (window.AudioContext||w
     ov.querySelector('.tkSkip').addEventListener('click',close);}
   function close(){if(!ov)return;const o=ov;ov=null;o.classList.remove('on');setTimeout(()=>o.remove(),300);window.scrollTo({top:0,behavior:'smooth'});}
   $('go').addEventListener('click',()=>setTimeout(()=>{if(!base||$('err').style.display!=='none')return;const I=base.input,k=[I.name,I.y,I.m,I.d,I.h,I.mi,I.sex].join('|');
-    if(k!==lastKey&&!window.__noTtak){lastKey=k;open();}},0));
-  return {hit,chime,open,pop};})();
+    if(k!==lastKey&&!window.__noTtak&&!window.__fromNotif){lastKey=k;open();}},0));
+  return {hit,chime,open,pop,close};})();
 // ── 작은 뚝딱: 버튼으로 뭔가를 할 때마다 도깨비 벽돌을 방망이로 두 번 뚝딱 → 다음 화면 ──
 // 5만원권(그림)이 펑 튀어나옴
 ttak.money=()=>{const N=14;for(let k=0;k<N;k++){const c=document.createElement('span');c.className='tmBill';
@@ -2764,7 +2767,7 @@ ttak.mini=function(cb,say,auto){if(window.__noTtak){cb&&cb();return;}const BG=do
     if(b.__tt){b.__tt=false;return;}if(sel==='.qaQ'&&b.closest('.qaI.open'))return;if(sel==='#askGo'&&!($('askQ').value||'').trim())return;
     e.preventDefault();e.stopImmediatePropagation();ttak.mini(()=>{b.__tt=true;b.click();},say);return;}},true);}
 // 앱을 처음 열 때: 방망이 세 번 두드리는 화면 → 다 두드리면 첫 화면
-window.addEventListener('load',()=>{try{if(!sessionStorage.getItem('hm.tm')){sessionStorage.setItem('hm.tm','1');if(!window.__noTtak)setTimeout(()=>ttak.open(),250);}}catch(e){}});
+window.addEventListener('load',()=>{try{if(!sessionStorage.getItem('hm.tm')){sessionStorage.setItem('hm.tm','1');if(!window.__noTtak)setTimeout(()=>{if(!window.__fromNotif)ttak.open();},250);}}catch(e){}});
 // ── 이름을 넣고 운을 본 사람은 저장해 두기(우리 집 서열에 쓰임) ──
 $('go').addEventListener('click',()=>setTimeout(()=>{if(!base||!base.input.name||$('err').style.display!=='none')return;try{const it=profileOf(base.input);
   const list=loadSaved().filter(s=>!(s.d===it.d&&s.t===it.t&&s.name===it.name));list.unshift(it);localStorage.setItem(KEY,JSON.stringify(list.slice(0,30)));drawSaved();}catch(e){}},0));
