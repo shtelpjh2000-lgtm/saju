@@ -315,3 +315,9 @@ body.jiOpen{overflow:hidden}body.jiOpen #homeBtn,body.jiOpen .bnav{display:none!
   100%{transform:translateY(calc(var(--up) + var(--fall))) rotate(var(--r)) rotateY(var(--fl)) scale(.85)}}
 @keyframes tfO{0%{opacity:0}8%{opacity:1}85%{opacity:1}100%{opacity:0}}
 @media (prefers-reduced-motion:reduce){.tfW{display:none}}
+/* 오늘의 방망이: 엽전 설명·모은 정도 */
+.bokHow{margin:12px 0 0;padding:12px 14px;border-radius:14px;background:#fff;border:1.5px dashed #f1c27d;text-align:left}
+.bokHow p{margin:0 0 6px;font-size:15px;line-height:1.55;color:var(--ink)}
+.bokHow .bhT{font-size:16px;font-weight:800;color:#a8620f}
+.bhBar{height:10px;border-radius:6px;background:#f6ead2;overflow:hidden;margin:8px 0 6px}.bhBar i{display:block;height:100%;background:linear-gradient(90deg,#f6c453,#e0962a)}
+.bokHow .bhNow{margin:0;font-size:15px;color:#7a4a10}

@@ -13,7 +13,7 @@ const url = 'file://' + require('path').resolve(__dirname, '../www/index.html');
   // 첫 화면 한 장면 카드(올해 자네는 OO) · 예고 · 공유 버튼
   if (!(await pg.evaluate(() => { const h = document.querySelector('#heroCard'); return h && h.querySelector('.hTitle b') && h.querySelector('.heroShare') && getComputedStyle(h).display !== 'none'; }))) errs.push('첫 화면 카드 없음');
   // 사람 끌기: 지난 일 맞히기·오늘의 방망이·부적·가족 서열·궁합 링크
-  for (const c of ['.hPast', '.bokGo', '.bjGo', '.famWrap', '.withGo']) if (!(await pg.$('#heroCard ' + c))) errs.push('첫 화면 카드에 없음: ' + c);
+  for (const c of ['.hPast', '.bokGo', '.bokHow', '.bjGo', '.withGo']) if (!(await pg.$('#heroCard ' + c))) errs.push('첫 화면 카드에 없음: ' + c);
   await pg.click('#heroCard .bokGo'); await pg.waitForTimeout(700); if (!(await pg.$('#heroCard .bokRes'))) errs.push('오늘의 방망이 결과 안 나옴');
   await pg.click('#heroCard .bjGo'); await pg.waitForTimeout(200); await pg.click('#heroCard .bjPick'); for (let i = 0; i < 16 && !(await pg.$('#heroCard .bjImg')); i++) await pg.waitForTimeout(500); if (!(await pg.$('#heroCard .bjImg'))) errs.push('부적 그림 안 나옴');
   if (!(await pg.$('#heroCard .bjWall'))) errs.push('바로 배경화면 버튼 없음'); else { await pg.click('#heroCard .bjWall'); await pg.waitForTimeout(300); if (!/배경화면/.test(await pg.evaluate(() => document.querySelector('#heroCard .bjWallMsg').innerText))) errs.push('배경화면 안내가 안 나옴'); }

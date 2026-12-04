@@ -2099,7 +2099,7 @@ const TART={exam:[['seodang','chaek'],['gamchal']],jobget:[['daejang','hojak'],[
       L.map(x=>'<p class="hLine">'+x+'</p>').join('')+(window.__mrLine&&window.__mrLine()?'<p class="hLine mrL">'+window.__mrLine()+'</p>':'')+artFig(A[0])+
       (pr.length?'<div class="yeogo"><p class="ygH">도깨비 방망이<small>뚝딱, 복이 나오는 달</small></p>'+pr.map(x=>'<p class="ygI"><b>'+x.n+'</b><span>'+x.c.lab+'<br><small>'+x.w+'</small></span>'+dday(x.c)+'</p>').join('')+'<p class="ygN">그 달이 오면 아침 알림으로 일러 주겠네. (알림을 켜 두게)</p></div>':'')+
 
-      bokHtml()+'<div class="bjWrap"><button type="button" class="bjGo">🧧 나만의 도깨비 부적 받기</button><div class="bjOut"></div></div>'+famHtml()+
+      bokHtml()+'<div class="bjWrap"><button type="button" class="bjGo">🧧 나만의 도깨비 부적 받기</button><div class="bjOut"></div></div>'+
       '<div class="hBtns"><button type="button" class="heroShare">이 풀이 카톡으로 보내기</button><button type="button" class="withGo">💌 친구한테 궁합 링크 보내기</button></div>';}
   // 올해 운세 맨 위: 그해만의 성격 카드(띠·한 해 별명·별점·다른 해와 달라지는 점) — 올해와 내년이 확실히 달라 보이게
   const YKEY={財:['거두는 해','돈과 실속을 거둬들이는'],官:['올라서는 해','자리와 이름이 올라서는'],父:['다지는 해','문서·공부로 바탕을 다지는'],孫:['펼치는 해','새 일과 재능을 펼치는'],兄:['어울리는 해','사람과 어울려 판을 키우는'],鬼:['버티는 해','몸과 마음을 지키며 버티는'],世:['나를 세우는 해','내 중심을 바로 세우는']};
@@ -2327,14 +2327,23 @@ const TART={exam:[['seodang','chaek'],['gamchal']],jobget:[['daejang','hojak'],[
   const BOKG=[[1.5,'🥇','금덩이','오늘은 복이 넘치는 날일세!',10],[0.5,'🥈','은덩이','오늘은 일이 술술 풀리는 날일세.',5],[-0.5,'💰','엽전 꾸러미','오늘은 잔잔하게 복이 쌓이는 날일세.',3],[-9,'🪙','엽전 한 닢','오늘은 작은 복을 아껴 모으는 날일세.',1]];
   const BOKT={財:'돈 들어올 구석을 챙겨 보게.',官:'윗사람한테 부탁하거나 일 얘기 꺼내기 좋네.',孫:'새로 시작하거나 바람 쐬러 나가기 좋네.',父:'서류·계약·공부에 손대기 좋네.',兄:'친구·동료와 함께하면 일이 커지네.',鬼:'무리하지 말고 일찍 쉬면 복이 지켜지네.'};
   function bokToday(){const n=new Date();const x=dayInfo(n.getFullYear(),n.getMonth()+1,n.getDate(),{});const g=x.d.g;const G=BOKG.find(z=>g>=z[0]);return {G,tip:BOKT[x.d.k]||''};}
+  // 엽전 쓰임: 모으면 부적에 금빛 상이 붙음(30닢 금색 福 도장, 100닢 금박 테두리) + 7일 이어 두드리면 7닢 덤
+  const BOKLV=[[30,'금색 福 도장','부적에 금색 <b>福</b> 도장이 하나 더 찍히네'],[100,'금박 테두리','부적 테두리가 <b>금박</b>으로 바뀌네']];
+  function bokHow(st){const c=st.coins||0,nx=BOKLV.find(l=>c<l[0]);
+    return '<div class="bokHow"><p class="bhT">🪙 엽전은 이렇게 모이고, 이렇게 쓰이네</p>'+
+      '<p>· 하루 한 번 두드리면 그날 복만큼 엽전이 쌓이네 — 🥇금덩이 <b>10닢</b> · 🥈은덩이 <b>5닢</b> · 💰꾸러미 <b>3닢</b> · 🪙한 닢 <b>1닢</b></p>'+
+      '<p>· <b>7일</b> 빠짐없이 이어 두드리면 덤으로 <b>7닢</b> 더!</p>'+
+      '<p>· 모은 엽전으로 <b>도깨비 부적</b>이 좋아지네 — <b>30닢</b>: '+BOKLV[0][2]+' / <b>100닢</b>: '+BOKLV[1][2]+'</p>'+
+      '<div class="bhBar"><i style="width:'+Math.min(100,Math.round(c/(nx?nx[0]:100)*100))+'%"></i></div>'+
+      '<p class="bhNow">지금 <b>'+c+'닢</b>'+(nx?' · '+nx[1]+'까지 <b>'+(nx[0]-c)+'닢</b> 남았네':' · 금빛 부적 상을 다 모았네! 🎉')+'</p></div>';}
   function bokHtml(){const st=bokLoad(),today=ymdS(new Date());const done=st.last===today&&st.res;
     return '<div class="bokWrap"><p class="ygH">오늘의 방망이<small>하루 한 번, 두드리면 오늘 복이 나오네</small></p>'+
-      (done?bokRes(st):'<button type="button" class="bokGo"><span class="bang"></span> 방망이 두드리기 <b>뚝딱!</b></button>')+'</div>';}
-  function bokRes(st){const r=st.res;return '<div class="bokRes"><span class="bokE">'+r.e+'</span><div><b>'+r.n+'</b> 나왔네!<br>'+r.say+' '+r.tip+'</div></div><p class="bokSt">🔥 '+(st.streak||1)+'일째 두드리는 중 · 모은 엽전 <b>'+(st.coins||0)+'닢</b></p>';}
+      (done?bokRes(st):'<button type="button" class="bokGo"><span class="bang"></span> 방망이 두드리기 <b>뚝딱!</b></button>'+bokHow(st))+'</div>';}
+  function bokRes(st){const r=st.res;return '<div class="bokRes"><span class="bokE">'+r.e+'</span><div><b>'+r.n+'</b> 나왔네!<br>'+r.say+' '+r.tip+'</div></div><p class="bokSt">🔥 '+(st.streak||1)+'일째 두드리는 중'+(st.bonus?' · 7일 덤 <b>+7닢</b>!':'')+(st.lvUp?'<br>🎉 <b>'+st.lvUp+'</b>을 얻었네! 부적을 다시 받으면 붙어 있네.':'')+'</p>'+bokHow(st);}
   document.addEventListener('click',e=>{const b=e.target.closest('.bokGo');if(!b||!base)return;
     ttak.hit();b.classList.add('swing');setTimeout(()=>{let r;try{r=bokToday();}catch(_){return;}
       const st=bokLoad(),n=new Date(),today=ymdS(n),y=new Date(n);y.setDate(y.getDate()-1);
-      if(st.last!==today){st.streak=st.last===ymdS(y)?(st.streak||0)+1:1;st.coins=(st.coins||0)+r.G[4];st.last=today;}
+      if(st.last!==today){const c0=st.coins||0;st.streak=st.last===ymdS(y)?(st.streak||0)+1:1;st.bonus=st.streak%7===0;st.coins=c0+r.G[4]+(st.bonus?7:0);st.last=today;const lv=BOKLV.filter(l=>c0<l[0]&&st.coins>=l[0]).pop();st.lvUp=lv?lv[1]:'';}
       st.res={e:r.G[1],n:r.G[2],say:r.G[3],tip:r.tip};try{localStorage.setItem(BOK,JSON.stringify(st));}catch(_){}
       ttak.chime();const w=b.closest('.bokWrap');b.outerHTML=softTone(bokRes(st));w.classList.add('pop');},450);});
 
@@ -2407,6 +2416,12 @@ const TART={exam:[['seodang','chaek'],['gamchal']],jobget:[['daejang','hojak'],[
     // 아래 글: 부적 이름, 주인·해
     g.textAlign='center';g.textBaseline='alphabetic';g.fillStyle='#7d1610';g.font='700 50px '+S;g.fillText(B[1],W/2,2142);
     g.fillStyle='#6b3a12';g.font='700 32px '+S;g.fillText((nm?nm+' 本命 · ':'')+Y+(gz?' '+gz+'年':'년')+' 守護',W/2,2196);
+    // 엽전 상: 30닢 금색 福 도장, 100닢 금박 안쪽 테두리
+    {let co=0;try{co=bokLoad().coins||0;}catch(e){}
+      const gold=(x0,y0,x1,y1)=>{const gg=g.createLinearGradient(x0,y0,x1,y1);gg.addColorStop(0,'#fff1b0');gg.addColorStop(.35,'#e2b33c');gg.addColorStop(.6,'#fbe7a1');gg.addColorStop(1,'#b8861e');return gg;};
+      if(co>=100){g.save();g.strokeStyle='#7a5208';g.lineWidth=20;g.strokeRect(116,116,W-232,H-232);g.strokeStyle=gold(0,0,W,H);g.lineWidth=14;g.strokeRect(116,116,W-232,H-232);g.strokeStyle='#9a6a10';g.lineWidth=2;g.strokeRect(134,134,W-268,H-268);g.restore();}
+      if(co>=30){const fx=W/2+150,fy=2010;g.save();g.beginPath();g.arc(fx,fy,54,0,7);g.fillStyle=gold(fx-54,fy-54,fx+54,fy+54);g.fill();g.lineWidth=4;g.strokeStyle='#9a6a10';g.stroke();
+        g.fillStyle='#8a1a10';g.font='700 62px '+S;g.textAlign='center';g.textBaseline='middle';g.fillText('福',fx,fy+3);g.restore();}}
     // 접은 자국(세로 한 번, 가로 두 번)과 가장자리 그늘
     const fold=(x0,y0,x1,y1)=>{g.lineWidth=2;g.strokeStyle='rgba(90,55,10,.16)';g.beginPath();g.moveTo(x0,y0);g.lineTo(x1,y1);g.stroke();g.strokeStyle='rgba(255,246,210,.28)';g.beginPath();g.moveTo(x0+2,y0+2);g.lineTo(x1+2,y1+2);g.stroke();};
     fold(W/2+3,0,W/2-2,H);fold(0,H/3,W,H/3+4);fold(0,H*2/3,W,H*2/3-3);
