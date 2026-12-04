@@ -722,10 +722,16 @@ function openDay(date){
   window.__fromNotif=true;try{sessionStorage.setItem('hm.tm','1');}catch(e){}try{typeof ttak!=='undefined'&&ttak.close&&ttak.close();}catch(e){}
   $('go').click();
   setTimeout(()=>{$('ild').value=date;const b=$('mode').querySelector('button[data-v="il"]');if(b)b.click();
-    setTimeout(()=>{try{ttak.close&&ttak.close();}catch(e){}const o=[...document.querySelectorAll('#out h2,#out h3')].find(h=>/하루 운|오늘/.test(h.textContent)&&h.offsetParent)||$('out');if(o)o.scrollIntoView({block:'start'});},250);},150);
+    const toDay=()=>{const o=[...document.querySelectorAll('#out h2,#out h3')].find(h=>/하루 운/.test(h.textContent)&&h.offsetParent)||$('out');if(o)o.scrollIntoView({block:'start',behavior:'auto'});};
+    setTimeout(()=>{try{ttak.close&&ttak.close();}catch(e){}toDay();},300);setTimeout(toDay,900);setTimeout(toDay,1600);},150);
 }
+// 알림을 눌러 앱이 켜지면 이 이벤트가 화면 준비보다 먼저 올 수 있음 → 시작 화면만 먼저 막고, 화면이 다 준비된 뒤(load) 그날 하루 운을 엶
+window.__onNotif=function(d){window.__fromNotif=true;try{sessionStorage.setItem('hm.tm','1');}catch(e){}
+  if(!d){const n=new Date(),P=v=>String(v).padStart(2,'0');d=n.getFullYear()+'-'+P(n.getMonth()+1)+'-'+P(n.getDate());}
+  const run=()=>setTimeout(()=>{try{openDay(d);}catch(err){console.warn(err);}},350);
+  if(document.readyState==='complete')run();else window.addEventListener('load',run,{once:true});};
 if(LN){
-  try{LN.addListener('localNotificationActionPerformed',e=>{const d=e&&e.notification&&e.notification.extra&&e.notification.extra.date;if(d)openDay(d);});}catch(e){}
+  try{LN.addListener('localNotificationActionPerformed',e=>{const d=e&&e.notification&&e.notification.extra&&e.notification.extra.date;window.__onNotif(d);});}catch(e){}
   const al=alLoad();if(al&&al.on)alSchedule(al).catch(()=>{});
   let lastRs=Date.now();document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible'||Date.now()-lastRs<60000)return;lastRs=Date.now();const a=alLoad();if(a&&a.on)alSchedule(a).catch(()=>{});});
 }
