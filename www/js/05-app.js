@@ -81,8 +81,8 @@ const JOBS=(()=>{const G={
   const EL={木:['교육','출판','조경·원예','의류·패션','가구·목재','복지'],火:['방송·연예','IT·전기','미용·화장품','광고·홍보','요식업','조명·에너지'],土:['부동산','건설','농업·식품','중개·컨설팅','공공기관','창고·물류'],金:['금융','법률','군·경찰','기계·자동차','의료기기','보석·금속'],水:['무역','물류·운송','여행·관광','수산·음료','상담·심리','유통']};
   const ALL=Object.entries(G).flatMap(([g,v])=>v.j.flatMap(x=>x.split('·').map(n=>[n.replace(/ .*/,''),g,x])));
   const LQG={財:'재성',官:'관성',鬼:'관성',父:'인성',孫:'식상',兄:'비겁',世:'비겁'};
-  function pick(r){const m=MR.calc(r);let yong='';try{yong=Haeseok.interpret(r,r.input.sex,ageNow(r)).yong;}catch(e){}
-    const sc={};for(const g of Object.keys(G))sc[g]=m.cnt[g]*0.8+(m.useful.includes(g)?1.2:0)+(LQG[yong]===g?2:0)+(m.cnt[g]===0?-1:0);
+  function pick(r){const m=MR.calc(r);let yong='',wk=false;try{const X=Haeseok.interpret(r,r.input.sex,ageNow(r));yong=X.yong;wk=X.strong==='weak';}catch(e){}
+    const sc={};for(const g of Object.keys(G))sc[g]=m.cnt[g]*0.8+(m.useful.includes(g)?1.2:0)+(LQG[yong]===g?2:0)+(m.cnt[g]===0?-1:0)+(wk&&g==='비겁'?-3:0); // 도움받아 크는 사람에게 '혼자 내 판' 일은 안 맞다고 하지 않게
     const top=Object.keys(sc).sort((a,b)=>sc[b]-sc[a]).slice(0,2);const de={木:'木',火:'火',土:'土',金:'金',水:'水'}[m.de],ne=m.need[0];
     return {top,G,fields:[...new Set([...EL[de].slice(0,3),...EL[ne].slice(0,3)])].slice(0,5),m,yong};}
   function find(q){q=q||'';const hit=ALL.filter(([n])=>n.length>=2&&q.includes(n));return hit.length?hit.sort((a,b)=>b[0].length-a[0].length)[0]:null;}
@@ -509,7 +509,9 @@ function renderReading(r){
   try{const HL=x.HL||{},cr=x.curRun,st=v=>String(v||'').replace(/^[^\s가-힣「]+\s*/,'');
     const bat=w=>{const c=String(w).replace(/[^가-힣]/g,'').slice(-1);return c&&((c.charCodeAt(0)-0xAC00)%28)?'이에요':'예요';};
     const L=[];if(HL.char)L.push('🙂 <b>자네는</b> · '+st(HL.char)+'일세');
-    if(HL.money)L.push('💰 <b>돈</b> · '+st(HL.money));if(HL.job)L.push('💼 <b>일</b> · '+st(HL.job));
+    if(HL.money)L.push('💰 <b>돈</b> · '+st(HL.money));{let jt=st(HL.job);try{const g=JOBS.pick(r).top[0],a=ageNow(r); // '나한테 맞는 일'과 같은 묶음으로 말함
+      jt={관성:'조직에서 자리로 승부하는 관리자형',인성:a>=55?'쌓아 온 경험과 노하우로 인정받는 실속형':'배운 것과 자격으로 인정받는 전문가형',식상:'손재주와 말솜씨로 먹고사는 재주꾼형',재성:'돈 흐름을 읽고 굴리는 장사꾼형',비겁:'내 판에서 실력으로 승부하는 독립형'}[g]||jt;}catch(e){}
+      if(jt)L.push('💼 <b>일</b> · '+jt);}
     if(cr)L.push('⏳ <b>지금('+Math.max(cr.from,ageNow(r))+(cr.to>Math.max(cr.from,ageNow(r))?'~'+cr.to:'')+'세)</b> · '+cr.theme+'의 시기고, 흐름은 <b>'+(cr.g>=2?'좋네':cr.g>=1?'괜찮은 편일세':cr.g<=-1?'조심할 때일세':'보통일세')+'</b>');
     {const I=r.input||{},a=ageNow(r),pl=profLine(I,a,x.yong,true);if(pl)L.push(pl.e+' <b>'+pl.n+'</b> · '+pl.t);
       const cx=lifeCtx(I,a);if(cx.married&&!cx.single){const sc=x.SC&&x.SC.spouse;L.push('🏡 <b>부부</b> · '+(sc>=4?'금실이 좋은 짝일세':sc&&sc<=2?'서로 한발씩 물러서야 오래가네':'무난한 짝일세. 마음을 자주 표현하게'));}
@@ -2082,7 +2084,9 @@ const TART={exam:[['seodang','chaek'],['gamchal']],jobget:[['daejang','hojak'],[
     let strong='strong';try{strong=Haeseok.interpret(r,r.input.sex,ageNow(r)).strong;}catch(e){}
     const SP=PAL8[sePal(r)],punch='자네, '+SP.p[strong==='weak'?1:0],nick=good?A[1]:A[2];
     const M=monthsFor(A[4]),chung=(yi.out.hang||[]).join('').includes('충');
-    const L=['올해 큰일은 <b>'+A[3]+'</b> 쪽에서 터지네.'+(chung?' 다만 자네와 부딪히는 자리라, 한바탕 힘겨루기는 각오하게.':good?' 운이 받쳐 주니 판을 크게 벌여도 되네.':' 운이 버거우니 판을 줄이고 실속부터 챙기게.'),
+    // 위 '지난 일 맞히기'가 올해 같은 일을 이미 짚었으면, 올해 큰일은 '이미 겪은 그 일'로 이어 말함(반대 말 안 하게)
+    let p0=null;try{p0=pastList()[0];}catch(e){}const same=p0&&/^올해/.test(p0.when)&&p0.k===q;
+    const L=[same?'올해 큰일은 위에서 짚은 <b>'+A[3]+'</b> 쪽 그 고비였네. 남은 달은 '+(good?'운이 받쳐 주니 마무리를 크게 지어도 되네.':'판을 줄이고 실속부터 챙기면 무탈하네.'):'올해 큰일은 <b>'+A[3]+'</b> 쪽에서 터지네.'+(chung?' 다만 자네와 부딪히는 자리라, 한바탕 힘겨루기는 각오하게.':good?' 운이 받쳐 주니 판을 크게 벌여도 되네.':' 운이 버거우니 판을 줄이고 실속부터 챙기게.'),
       M.best?'제일 센 때는 <b>'+M.best.lab+'</b>일세. '+dday(M.best):'올해는 한 방보다 꾸준함이 이기는 해일세.',
       M.bad?'<b>'+M.bad.lab+'</b>엔 큰돈·큰 결정은 쉬어 가게.':'크게 막히는 달은 없으니 겁먹지 말게.'];
     {const pl=profLine(r.input||{},ageNow(r),(()=>{try{return Haeseok.interpret(r,r.input.sex,ageNow(r)).yong;}catch(e){return '';}})(),true);if(pl)L.push('<b>'+pl.n+'</b>'+jo(pl.n,'은','는')+' 말일세, '+pl.t+'.');}
@@ -2224,26 +2228,30 @@ const TART={exam:[['seodang','chaek'],['gamchal']],jobget:[['daejang','hojak'],[
     h+='<div class="famL">'+R.map(([g,lab])=>'<p><b>'+lab+'</b><br>'+lv(c[g])+'</p>').join('')+'</div>';
     let cp=null,ck=null;try{cp=scoreOf('couple',Y);ck=scoreOf('child',Y);}catch(e){}
     if(cp!=null)h+='<p>🔍 올해는 '+(cp>=0.95?'부부 사이가 따뜻하고':'부부 사이는 말 한마디를 아끼면 편하고')+', '+(ck>=0.95?'자식 일엔 반가운 소식이 있네.':'자식 일은 지켜봐 주는 게 약일세.')+'</p>';
-    h+='<p class="hanSu">💡 <b>도깨비의 한 수</b> 첫 화면의 <b>우리 집 도깨비 서열</b>에 가족 생일을 넣어 보게. 올해 집안 돈줄·복덩이를 뽑아 주지.</p>';
+    h+='<p class="hanSu">💡 <b>도깨비의 한 수</b> 가족 생일을 <b>궁합</b>에 넣어 보게. 서로 어떻게 맞춰 가면 좋은지 짚어 주지.</p>';
     return softTone(wrapQA('가족 관계는 어때?',h));}catch(e){console.error(e);return '<p class="note">지금은 풀 수 없네.</p>';}};
   // 전체 풀이에 사주 명리를 녹이기: 질문마다 '📜 사주로 보면' 한두 줄
   window.__mrWeave=k=>{try{const r=base,m=MR.calc(r),F=r.input.sex==='F';const L=[];
+    // 풀이끼리 말이 엇갈리지 않게: 힘(센/여린)·성격 바탕(世 오행)·돈 체질은 기문 풀이(Haeseok) 하나를 기준으로
+    let X=null;try{X=Haeseok.interpret(r,r.input.sex,ageNow(r));}catch(e){}const stg=X?X.strong!=='weak':m.strong,cE=X&&X.seE,age=ageNow(r),Y0=new Date().getFullYear();
     const PERS={甲:'곧게 뻗는 큰 나무',乙:'어디서든 살아남는 풀꽃',丙:'환하게 비추는 한낮의 해',丁:'어둠을 밝히는 촛불',戊:'든든한 큰 산',己:'곡식을 키우는 논밭',庚:'단단한 바위',辛:'빛나는 보석',壬:'넓은 바다',癸:'촉촉한 단비'};
     const SEAH={봄:'봄 기운을 타고나 눈이 쉽게 피로해지니 일찍 자는 게 보약일세',여름:'더운 기운을 타고나 열이 위로 몰리기 쉬우니 혈압과 물 마시기를 챙기게',가을:'건조한 기운을 타고나 목·피부가 마르기 쉬우니 물을 자주 마시게',겨울:'찬 기운을 타고나 손발이 차고 몸이 굳기 쉬우니 늘 따뜻하게 하게'};
     const NEEDP={火:'따뜻하게 데워 주는 것',水:'열을 식혀 주는 것'};
-    if(k==='sum'){L.push('🌱 자네는 '+m.season+'에 태어난 <b>'+PERS[m.dg]+'</b> 같은 사람일세. '+(m.strong?'혼자서도 길을 내는 힘이 센 사람이라, 일을 벌일수록 커지네.':'사람과 배움의 도움을 받을 때 크게 되는 사람이라, 좋은 사람을 곁에 두게.'));
-      if(m.allY)L.push('🔥 타고난 기운이 밀어붙이는 쪽으로 쏠려 있어 크게 이루는 사람일세. 브레이크 하나만 챙기게.');
-      if(m.allN)L.push('🌙 겉은 조용해도 마음먹은 건 끝까지 해내는 뚝심이 있는 사람일세.');
-      const ch=m.hc.find(z=>z.k==='충'),hp=m.hc.find(z=>z.k==='합');if(ch||hp)L.push('📅 '+[hp&&'<b>'+hp.Y+'년</b>엔 좋은 인연·계약이 맺어지기 쉽고',ch&&'<b>'+ch.Y+'년</b>엔 이사나 자리 변화가 찾아오기 쉽네'].filter(Boolean).join(', ')+(ch?'.':'네.'));}
-    if(k==='char'){const SPx=PAL8[sePal(r)];L.push('🙂 '+SPx.s.replace(/는$/,'는')+' 사람일세.');
-      if(m.many.length)L.push('📈 타고나기를 '+m.many.map(x=>MANYW[x]).join(' '));if(m.none.length)L.push('📉 '+m.none.map(x=>NONEW[x]).join(' '));}
-    if(k==='money'){const n=m.cnt.재성;L.push('💰 '+(n>=3?'돈 냄새를 잘 맡는 사람일세. 다만 들어온 만큼 나가기 쉬우니 손대지 않는 통장을 하나 만들게.':n===0?'돈을 직접 쫓기보다 <b>사람과 재주</b>를 통해 돈이 들어오는 사람일세. 기술·자격이 곧 돈일세.':'꾸준히 모아 가는 재물 복일세.')+(m.strong?' 큰돈도 감당할 그릇이 되네.':' 한 번에 크게 걸기보다 나눠서 굴리게.'));}
+    if(k==='sum'){L.push('🌱 자네는 '+m.season+'에 태어났고, '+(stg?'혼자서도 길을 내는 힘이 있는 사람이라 일을 벌일수록 커지네.':'좋은 사람의 도움을 받을 때 크게 되는 사람이라, 곁에 둘 사람을 잘 고르게.'));
+      if(m.allY&&stg)L.push('🔥 타고난 기운이 밀어붙이는 쪽으로 쏠려 있어 크게 이루는 사람일세. 브레이크 하나만 챙기게.');
+      if(m.allN&&cE!=='火')L.push('🌙 겉은 조용해도 마음먹은 건 끝까지 해내는 뚝심이 있는 사람일세.');
+      const near=z=>z.Y>=Y0&&z.Y<=Y0+3,ch=m.hc.find(z=>z.k==='충'&&near(z)),hp=m.hc.find(z=>z.k==='합'&&near(z));if(ch||hp)L.push('📅 '+[hp&&'<b>'+hp.Y+'년</b>엔 좋은 인연·계약이 맺어지기 쉽고',ch&&'<b>'+ch.Y+'년</b>엔 이사나 자리 변화가 찾아오기 쉽네'].filter(Boolean).join(', ')+(ch?'.':'네.'));}
+    if(k==='char'){ // 성격 바탕과 부딪히는 말은 뺌(속을 안 보이는 물 기운에 '표현이 넘친다', 드러나는 불 기운에 '속을 안 드러낸다' 같은 것)
+      const mt=(X&&X.mType)||'',clash={식상:cE==='水'?'many':cE==='火'?'none':'',비겁:stg?'none':'many',재성:/굴리는|지키는/.test(mt)?'none':/기술/.test(mt)?'many':''};
+      const mn=m.many.filter(x=>clash[x]!=='many'),nn=m.none.filter(x=>clash[x]!=='none');
+      if(mn.length)L.push('📈 타고나기를 '+mn.map(x=>MANYW[x]).join(' '));if(nn.length)L.push('📉 '+nn.map(x=>NONEW[x]).join(' '));}
+    // 돈 체질은 기문 풀이 한 가지로만 말함(사주 명리 줄은 겹치거나 엇갈려서 뺌)
     if(k==='love'){const sp=F?'관성':'재성',n=m.cnt[sp];L.push('💕 '+(n>=3?'이성 인연이 많은 편이라, 한 사람에게 마음을 모으는 게 복일세.':n===0?'늦게 만나도 오래 가는 인연일세. 서두르지 않는 게 좋네.':'한 사람과 깊이 가는 인연일세.')+' 자식과는 '+(m.cnt[F?'식상':'관성']>=2?'정이 두터워 자식 덕을 보네.':'친구처럼 편하게 지내는 사이일세.'));}
     if(k==='health'){const kp=palOfLQ(r,'鬼'),KP=PAL8[kp];if(KP)L.push('🩺 몸에서 약한 곳은 <b>'+KP.b+'</b>이니 먼저 챙기게.');L.push('🌡️ '+SEAH[m.season]+'.');}
     if(k==='lucky')L.push('🍀 자네한테는 '+NEEDP[m.need[0]]+'이 복이 되네. <b>'+m.color+'</b> 색과 <b>'+m.dir+'</b>이 자네를 돕네.');
     return L;}catch(e){return [];}};
   // 직업: 가장 맞는 묶음에서 딱 3개만(타고난 자리·오행 분야와 겹치는 것 먼저) + 이유 한 줄
-  const JWHY={관성:'규칙 있는 조직에서 인정받을 때 힘이 나는 사람이라 그렇네.',인성:'배우고 가르치며 자격으로 자리 잡는 사람이라 그렇네.',식상:'손재주와 말솜씨로 먹고사는 사람이라 그렇네.',재성:'돈 흐름을 읽고 굴리는 감각이 있는 사람이라 그렇네.',비겁:'남 밑보다 내 판에서 실력으로 승부하는 사람이라 그렇네.'};
+  const JWHY={관성:'규칙 있는 조직에서 인정받을 때 힘이 나는 사람이라 그렇네.',인성:'배우고 익힌 걸 나누며 인정받는 사람이라 그렇네.',식상:'손재주와 말솜씨로 먹고사는 사람이라 그렇네.',재성:'돈 흐름을 읽고 굴리는 감각이 있는 사람이라 그렇네.',비겁:'남 밑보다 내 판에서 실력으로 승부하는 사람이라 그렇네.'};
   function jobTop3(r){const J=JOBS.pick(r),g=J.top[0],SPj=PAL8[sePal(r)],hint=SPj.j+' '+J.fields.join(' ');
     const list=J.G[g].j.slice(),hit=list.filter(x=>x.split(/[·\s]/).some(w=>w.length>=2&&hint.includes(w.replace(/(원|사|가|자|직원)$/,'').slice(0,2))));
     const out=[...new Set([...hit,...list])].slice(0,3);return {g,out,J};}
