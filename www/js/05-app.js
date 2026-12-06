@@ -1876,7 +1876,9 @@ alDraw();
   for(const I of INTENT){const B=T[I.base];T[I.id]=Object.assign({},B,{n:I.n,lq:I.lq,bad:I.bad,lqM:null,lqF:null,door:I.door,doorX:I.doorX||B.doorX,gua:I.gua||B.gua,v:I.v,tips:I.tips,dir:B.dir||I.base==='move',base:I.base});ACT[I.id]=I.act;UN[I.id]=I.un;}
   const intentOf=(t,q)=>{const I=INTENT.find(x=>x.base===t&&x.re.test(q||''));return I?I.id:t;};
   const nmOf=D=>D.special==='caution'?'조심할 것':D.n;
-  const plainTip=s=>s.replace(/위의 /g,'').replace(/아래 /g,'').replace(/<b>좋은 (날|달|방위|해)<\/b>/g,'좋은 $1');
+  // 한 수·도움말 속 어려운 말 걷어 내기(휴문·생문·문서운·(父) 같은 것)
+  const easyTip=s=>String(s).replace(/\s*\((?:父|兄|孫|財|官|鬼|世)\)/g,'').replace(/[가-힣]{1,2}문\([^)]*\)의 기운이/g,'푹 쉬는 게').replace(/휴문|쉼 문/g,'쉼').replace(/생문/g,'돈 들어오는 날').replace(/개문/g,'새 출발').replace(/문서운이 결과를 좌우해요\.?/g,'서류를 잘 챙기는 게 결과를 정해요.').replace(/문서운이 핵심이에요\.?/g,'서류 챙기기가 제일 중요해요.').replace(/문서운/g,'서류 운').replace(/문서\(父\)/g,'문서').replace(/신수/g,'올해 운');
+  const plainTip=s=>easyTip(s).replace(/위의 /g,'').replace(/아래 /g,'').replace(/<b>좋은 (날|달|방위|해)<\/b>/g,'좋은 $1');
   const md=([dt])=>(dt.getMonth()+1)+'월 '+dt.getDate()+'일('+'일월화수목금토'[dt.getDay()]+')';
   // 주제마다 다른 '왜냐면' 결론(좋음 / 보통 / 어려움) — 같은 묶음이라도 답이 겹치지 않게
   const TEFF={
@@ -1944,6 +1946,17 @@ const TART={exam:[['seodang','chaek'],['gamchal']],jobget:[['daejang','hojak'],[
   const artOf=(t,gi)=>{const L=TART[t];return L?pickArt(gi<=1?L[0]:L[1],(lastQ||'')+t):null;};
   // 삼재 질문: '언제 끝나'·'언제 들어'·'들었나'를 그대로 받아 해·단계로 바로 답함
   // 시험을 집안 둘이 같이 볼까: '남편은 2차, 나까지?' '그럼 나도 시험 보라고?' → 남편 운(궁합에 넣은 생일)과 내 운을 견줘 할지 말지 딱 말함
+  // 장신구·색깔·숫자·방향처럼 '몸에 지니는 복' 질문 → 모자란 기운(따뜻함/시원함)으로 딱 답함
+  const LUCKQ=/반지|목걸이|팔찌|귀걸이|발찌|악세사리|액세서리|악세서리|장신구|금붙이|금반지|금목걸이|보석|무슨 색|어떤 색|색깔|옷 색|지갑 색|행운의|럭키|행운 숫자|좋은 숫자|좋은 색/;
+  function luckTalk(){const q=lastQ||'',m=MR.calc(base),hot=m.need[0]==='火';
+    const gold=/금반지|금목걸이|금붙이|금팔찌|금\s*(반지|목걸이|팔찌)|순금|골드/.test(q),silver=/은반지|은목걸이|백금|실버|화이트골드/.test(q),many=/많이|여러|주렁|잔뜩|매일/.test(q),jew=/반지|목걸이|팔찌|귀걸이|발찌|악세|액세|장신구|금붙이|보석/.test(q);
+    let v,L=[];
+    if(jew){const fit=hot?(gold?2:silver?0:1):(silver?2:gold?0:1);
+      v=fit===2?'👍 <b>좋네, 자네한테 잘 맞는 장신구일세.</b>':fit===1?'🙂 <b>해도 좋네.</b> 다만 고를 때 색을 맞추면 더 좋네.':'🤔 <b>나쁘진 않지만, 자네한테는 다른 쪽이 더 맞네.</b>';
+      L.push('💍 자네는 '+(hot?'따뜻한 기운이 모자란 사람이라 <b>금빛(노란 금)</b>·붉은 보석처럼 따뜻한 빛이 복을 부르네.':'시원한 기운이 모자란 사람이라 <b>은·백금 같은 흰 쇠붙이</b>나 파란·검은 보석이 복을 부르네.'));
+      if(many)L.push('📿 다만 <b>많이</b> 하는 것보다, 마음에 드는 것 <b>한두 개를 늘 몸에 지니는 게</b> 복이 오래 붙네.');}
+    else{v='🍀 <b>자네 복을 부르는 색은 '+m.color+'일세.</b>';L.push('🧭 집이나 일터에서 <b>'+m.dir+'</b>을 밝게 해 두면 좋고, 지갑·옷·소품에 이 색을 한 가지만 넣어도 충분하네.');}
+    return '<p class="dkOpen">'+(jew?'몸에 지니는 복 얘기구먼. 어디 보자.':'복 부르는 색 얘기구먼.')+'</p><p class="ansV">'+v+'</p>'+L.map(x=>'<p>'+x+'</p>').join('')+'<p class="hanSu">💡 <b>도깨비의 한 수</b> 좋은 날 아침에 처음 차고 나가면 그날부터 자네 복 주머니가 되네.</p>';}
   function duoTalk(K,gi){const q=lastQ||'',Y=K.Y,C=window.__duoCtx||{},sp=(q.match(/남편|아내|와이프|신랑/)||[])[0]||C.sp||(base.input.sex==='F'?'남편':'아내'),spJ=sp+jo(sp,'은','는');
     const step=/2차/.test(q)?'2차':/1차/.test(q)&&!/합격했|붙었/.test(q)?'1차':/(남편|아내|와이프|신랑)/.test(q)?'시험':(C.step||'시험');window.__duoCtx={sp,step,off:yrOff};const stepI=step+jo(step,'이','가'),yl=Y===new Date().getFullYear()?'올해':Y===new Date().getFullYear()+1?'내년':Y+'년';
     let ps=null,pnm='';try{const P=JSON.parse(localStorage.getItem('hongmyeongguk.partner')||'null');if(P&&P.y){const P2=v=>String(v).padStart(2,'0'),keep=base;
@@ -1982,6 +1995,7 @@ const TART={exam:[['seodang','chaek'],['gamchal']],jobget:[['daejang','hojak'],[
       flowP='<p>먼저 지친 흐름 얘기부터 하세. '+(cr&&cr.g<=-1?'지금은 <b>'+PLQ[cr.k]+'</b> 쪽 짐이 무거운 때라 지치는 게 당연하네. ':'크게 나쁜 흐름은 아니니 너무 걱정 말게. ')+(gm?'올해 안에선 <b>'+gm.lab+'</b>부터 숨통이 트이고, ':'')+(nx?'큰 흐름은 <b>'+nx.from+'세</b>부터 확 바뀌네.':'조금씩 나아지는 흐름일세.')+' 그다음 물은 일을 보세.</p>';}catch(e){}}
     seed=hsh((lastQ||'')+t);
     if(D.special==='samjae'&&K.sam)return samTalk(K,gi);
+    if(LUCKQ.test(lastQ||''))return luckTalk();
     {const q=lastQ||'';if(/^(exam|jobget)$/.test((T[t]&&T[t].base)||t)&&(/나도|나까지|저도|저까지|같이 (?:볼|봐|따|칠)/.test(q)||/(남편|아내|와이프|신랑)/.test(q)&&/(1차|2차|시험|자격증|합격)/.test(q)))return duoTalk(K,gi);}
     const link=prevT&&T[prevT]&&prevT!==t&&T[prevT].n!==D.n?pv(['아까 '+T[prevT].n+' 얘기에 이어서, 이번엔 '+D.n+' 말이구먼. ','그래, '+T[prevT].n+' 다음엔 '+D.n+jo(D.n,'이','가')+' 마음에 걸렸구먼. ']):'';
     let v;
@@ -2612,24 +2626,20 @@ const TART={exam:[['seodang','chaek'],['gamchal']],jobget:[['daejang','hojak'],[
     h+='<div class="askHead" data-s="'+total.toFixed(2)+'"><span class="em">'+D.e+'</span><div><b>'+Y+'년 '+(D.special==='caution'?'조심할 것':D.special==='samjae'?'삼재':(/운$/.test(D.n)?D.n:D.n+' 운'))+'</b><span class="ghPill '+GR[gi][1]+'">'+GR[gi][0]+'</span></div></div>';
     h+='<div class="ghBar"><i style="width:'+pct+'%"></i></div>';
     h+='<p class="askV">'+D.v[gi]+'</p>';
-    h+='<h4>🔍 이렇게 봤어요</h4><p>'+D.why+'</p>';
+    const TNx=TN[(T[t]&&T[t].base)||t]||D.n.replace(/운$/,''),GW=['아주 좋은 편','좋은 편','보통','약한 편'];
     h+=special;
     const skipNat=D.special==='samjae'||D.special==='caution';
     // 타고난 운
-    if(!skipNat){h+='<h4>🌱 타고난 '+(/운$/.test(D.n)?D.n:D.n+' 운')+'</h4>';
-    const nh=nat.hits.slice(0,2);
-    if(!nh.length)h+='<p>원명국에서 이 주제의 기운이 뚜렷하게 드러나지 않아요. 타고난 힘보다 그해의 운과 노력이 더 크게 작용하는 편이에요.</p>';
-    nh.forEach(x=>{h+='<p>'+palaceLine(r,x,t)+'</p>';});
-    if(nh[0]){const p=nh[0].p,[e0,e1]=r.ageE[p],[h0,h1]=r.ageH[p],age=Y-r.input.y+1;
-      const rg=(a,c)=>a===c?a+'세':a+'~'+c+'세';const fr=[[e0,e1],[h0,h1]].filter(([a,c])=>c>=age).map(([a,c])=>'<b>'+rg(Math.max(a,age),c)+'</b>');if(fr.length)h+='<p>이 칸의 운이 힘을 받는 나이는 '+fr.join(', ')+'예요.'+((age>=e0&&age<=e1)||(age>=h0&&age<=h1)?' <b>바로 지금이 그 시기예요.</b>':'')+'</p>';}
-    }
-    // 그해 흐름
-    if(!skipNat){
-    h+='<h4>📅 '+Y+'년 흐름</h4>';
-    const yh=yr.hits.slice(0,2);
-    if(!yh.length)h+='<p>'+Y+'년 신수에서는 이 주제의 기운이 약하게 들어와요. 큰 변화보다 준비하는 해로 쓰면 좋아요.</p>';
-    yh.forEach(x=>{h+='<p>'+palaceLine(rs,x,t)+'</p>';});
-    if(yi.out.hangPal){const hp=yi.out.hangPal;h+='<p>'+Y+'년의 큰일은 <b>'+dirOf(hp)+' 칸</b>에서 드러나요'+(lq.includes(rs.lqH[hp])?'. 바로 <b>'+D.n+'</b>'+jo(D.n,'과','와')+' 관련된 자리라, 올해 이 일이 한 해의 중심이 돼요.':'. '+D.n+jo(D.n,'은','는')+' 한 해의 중심 사건보다는 곁가지로 흘러가요.')+'</p>';}
+    // 쉬운 말로: 칸·문·자리 같은 말 없이 '타고난 운'과 '그해 운'을 한 줄씩
+    if(!skipNat){const ng=grade(nat.s),nh=nat.hits[0],age=Y-r.input.y+1;
+      h+='<h4>🌱 타고난 '+TNx+' 운</h4><p>타고난 '+TNx+' 운은 <b>'+GW[ng]+'</b>일세. '+['타고나기를 이 일에 도와주는 기운이 있어서, 애쓴 만큼 결과가 잘 나오는 사람일세.','타고나기를 이 일에 힘이 받쳐 주는 편이라, 하는 만큼 따라오네.','타고난 힘은 보통이라, 그해 운과 준비가 결과를 정하네.','타고난 힘은 약한 편이라, 서두르지 말고 좋은 때를 골라 움직이면 되네.'][ng]+
+        (nh?(nh.layer==='겉'?' 남 눈에도 잘 보이는 운이라 기회가 먼저 찾아오는 편일세.':' 겉으로 드러나기보다 속으로 쌓이는 운이라, 시간이 지날수록 빛나네.'):'')+(nh&&r.kong.has(nh.p)?' 다만 기대보다 작게 올 수 있으니 욕심은 조금 덜게.':'')+'</p>';
+      if(nh){const p=nh.p,[e0,e1]=r.ageE[p],[h0,h1]=r.ageH[p];const rg=(a,c)=>a===c?a+'세':a+'~'+c+'세';
+        const fr=[[e0,e1],[h0,h1]].filter(([a,c])=>c>=age&&a<=age+15).map(([a,c])=>'<b>'+rg(Math.max(a,age),c)+'</b>');
+        if(fr.length)h+='<p>이 운이 특히 힘을 받는 나이: '+fr.join(', ')+((age>=e0&&age<=e1)||(age>=h0&&age<=h1)?' — <b>바로 지금일세.</b>':'')+'</p>';}
+      const yg=grade(ys);
+      h+='<h4>📅 '+Y+'년 '+TNx+' 운</h4><p>'+(yg===gi?Y+'년 '+TNx+' 운은':Y+'년 흐름만 떼어 보면')+' <b>'+GW[yg]+'</b>일세. '+['막혔던 일이 술술 풀리는 해일세.','하는 만큼 결과가 따라오는 해일세.','크게 막히지도 트이지도 않는 해일세.','한 박자 쉬어 가며 준비하는 해일세.'][yg]+'</p>';
+      if(yi.out.hangPal)h+='<p>'+(lq.includes(rs.lqH[yi.out.hangPal])?Y+'년에는 이 일이 한 해의 <b>중심</b>이 되네. 힘을 실어도 좋네.':Y+'년의 중심은 다른 일이라, 이 일은 조용히 흘러가네.')+'</p>';
     }
     if(D.special==='years'){
       const Y0=new Date().getFullYear();const ys2=[];
@@ -2681,18 +2691,18 @@ const TART={exam:[['seodang','chaek'],['gamchal']],jobget:[['daejang','hojak'],[
       for(let i=1;i<=60;i++){const dt=new Date(now.getFullYear(),now.getMonth(),now.getDate()+i);const v=dayV(dt);if(v)days.push(v);}
       const top=[];{const seen=new Set();for(const x of days.slice().sort((a,b)=>b[1]-a[1])){if(seen.has(x[2][1]))continue;seen.add(x[2][1]);top.push(x);if(top.length>=3)break;}}top.sort((a,b)=>a[0]-b[0]);K.days=top.slice().sort((a,b)=>b[1]-a[1]).slice(0,3).sort((a,b)=>a[0]-b[0]);
       if(D.special==='caution'){const low=days.slice().sort((a,c)=>a[1]-c[1]).slice(0,3).sort((a,c)=>a[0]-c[0]);h+='<h4>🚧 앞으로 60일 중 조심할 날</h4><p>'+low.map(([dt])=>'<b>'+(dt.getMonth()+1)+'월 '+dt.getDate()+'일('+'일월화수목금토'[dt.getDay()]+')</b>').join(', ')+'</p>';}
-      h+='<h4>✨ 앞으로 60일 중 좋은 날</h4><p>'+top.map(([dt,v,gz])=>'<b>'+(dt.getMonth()+1)+'월 '+dt.getDate()+'일('+'일월화수목금토'[dt.getDay()]+')</b>').join(', ')+'</p><p class="note">'+(D.special==='caution'||D.special==='samjae'?'일진과 그날 운이 드러나는 칸의 문·자리를 따져 고른 날이에요.':'일진과 그날 운이 드러나는 칸에 '+D.n+' 기운이 있는지를 함께 따져 고른 날이에요.')+'</p>';
+      h+='<h4>✨ 앞으로 60일 중 좋은 날</h4><p>'+top.map(([dt,v,gz])=>'<b>'+(dt.getMonth()+1)+'월 '+dt.getDate()+'일('+'일월화수목금토'[dt.getDay()]+')</b>').join(', ')+'</p><p class="note">'+(D.special==='caution'||D.special==='samjae'?'그날 운이 순하고 탈이 적은 날을 골랐어요.':'그날 운과 '+D.n+jo(D.n,'이','가')+' 잘 맞는 날을 골랐어요.')+'</p>';
     }
     // 방위
     if(D.dir||t==='move'||D.special==='caution'){
       const ps=[1,2,3,4,6,7,8,9].map(p=>[p,pScore(rs,p,t)+(lq.includes(rs.lqH[p])?0.5:0)]).sort((a,b)=>b[1]-a[1]);
       const gd=ps.filter(x=>x[1]>0.5).slice(0,2),bd=ps.slice().reverse().filter(x=>x[1]<0).slice(0,2);K.dir=gd.map(([p])=>dirOf(p));K.badDir=bd.map(([p])=>dirOf(p));
       h+='<h4>🧭 '+Y+'년 좋은 방위</h4>';
-      h+=gd.length?gd.map(([p])=>'<p><b>'+dirOf(p)+'</b> · '+DK[rs.door[p]]+'('+DM[rs.door[p]].replace(/\.$/,'')+')과 '+GK[rs.gua[p]]+'('+GU[rs.gua[p]].replace(/\.$/,'')+')'+jo(GK[rs.gua[p]],'이','가')+' 함께 있는 방향이에요.</p>').join(''):'<p>올해는 특별히 좋은 방향이 두드러지지 않아요. 피할 방위만 조심하세요.</p>';
-      if(bd.length)h+='<p>피할 방위: '+bd.map(([p])=>'<b>'+dirOf(p)+'</b>('+DK[rs.door[p]]+'·'+GK[rs.gua[p]]+(rs.kong.has(p)?'·공망':'')+')').join(', ')+'</p>';
+      h+=gd.length?'<p>좋은 방위: <b>'+gd.map(([p])=>dirOf(p)).join(', ')+'</b> — 이쪽으로 움직이거나 이쪽을 향해 앉으면 일이 잘 붙어요.</p>':'<p>올해는 특별히 좋은 방향이 두드러지지 않아요. 피할 방위만 조심하세요.</p>';
+      if(bd.length)h+='<p>피할 방위: <b>'+bd.map(([p])=>dirOf(p)).join(', ')+'</b> — 큰 이사·계약 장소로는 되도록 피하세요.</p>';
       h+='<p class="note">방위는 지금 사는 곳(또는 집·회사)을 가운데로 놓고 본 방향이에요.</p>';
     }
-    h+='<h4>💡 이렇게 해 보세요</h4>'+D.tips.map(x=>'<p>· '+x+'</p>').join('');
+    h+='<h4>💡 이렇게 해 보세요</h4>'+D.tips.map(x=>'<p>· '+easyTip(x)+'</p>').join('');
     h+='<p class="note">타고난 운과 '+Y+'년 운을 함께 계산한 참고용 풀이예요. 점수, 좋은 날·달, 방위는 앱이 정한 참고용 규칙이라 전통 해단과 다를 수 있어요. 중요한 결정은 상황을 함께 살펴서 하세요.</p>';
     if(histBase!==base){hist=[];histBase=base;}
     const sp=D.special==='caution'||D.special==='samjae';
