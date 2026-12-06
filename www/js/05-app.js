@@ -2377,12 +2377,9 @@ const TART={exam:[['seodang','chaek'],['gamchal']],jobget:[['daejang','hojak'],[
   // 엽전 쓰임: 모으면 부적에 금빛 상이 붙음(30닢 금색 福 도장, 100닢 금박 테두리) + 7일 이어 두드리면 7닢 덤
   const BOKLV=[[30,'금색 福 도장','부적에 금색 <b>福</b> 도장이 하나 더 찍히네'],[100,'금박 테두리','부적 테두리가 <b>금박</b>으로 바뀌네']];
   function bokHow(st){const c=st.coins||0,nx=BOKLV.find(l=>c<l[0]);
-    return '<div class="bokHow"><p class="bhT">🪙 엽전은 이렇게 모이고, 이렇게 쓰이네</p>'+
-      '<p>· 하루 한 번 두드리면 그날 복만큼 엽전이 쌓이네 — 🥇금덩이 <b>10닢</b> · 🥈은덩이 <b>5닢</b> · 💰꾸러미 <b>3닢</b> · 🪙한 닢 <b>1닢</b></p>'+
-      '<p>· <b>7일</b> 빠짐없이 이어 두드리면 덤으로 <b>7닢</b> 더!</p>'+
-      '<p>· 모은 엽전으로 <b>도깨비 부적</b>이 좋아지네 — <b>30닢</b>: '+BOKLV[0][2]+' / <b>100닢</b>: '+BOKLV[1][2]+'</p>'+
+    return '<div class="bokHow"><p class="bhNow">🪙 엽전 <b>'+c+'닢</b>'+(nx?' · <b>'+nx[0]+'닢</b>이면 부적에 <b>'+nx[1]+'</b>':' · 금빛 부적 완성! 🎉')+'</p>'+
       '<div class="bhBar"><i style="width:'+Math.min(100,Math.round(c/(nx?nx[0]:100)*100))+'%"></i></div>'+
-      '<p class="bhNow">지금 <b>'+c+'닢</b>'+(nx?' · '+nx[1]+'까지 <b>'+(nx[0]-c)+'닢</b> 남았네':' · 금빛 부적 상을 다 모았네! 🎉')+'</p></div>';}
+      '<p class="bhT">매일 두드리면 엽전이 쌓이네 · 7일 이어 두드리면 +7닢</p></div>';}
   function bokHtml(){const st=bokLoad(),today=ymdS(new Date());const done=st.last===today&&st.res;
     return '<div class="bokWrap"><p class="ygH">오늘의 방망이<small>하루 한 번, 두드리면 오늘 복이 나오네</small></p>'+
       (done?bokRes(st):'<button type="button" class="bokGo"><span class="bang"></span> 방망이 두드리기 <b>뚝딱!</b></button>'+bokHow(st))+'</div>';}
@@ -2392,7 +2389,7 @@ const TART={exam:[['seodang','chaek'],['gamchal']],jobget:[['daejang','hojak'],[
       const st=bokLoad(),n=new Date(),today=ymdS(n),y=new Date(n);y.setDate(y.getDate()-1);
       if(st.last!==today){const c0=st.coins||0;st.streak=st.last===ymdS(y)?(st.streak||0)+1:1;st.bonus=st.streak%7===0;st.coins=c0+r.G[4]+(st.bonus?7:0);st.last=today;const lv=BOKLV.filter(l=>c0<l[0]&&st.coins>=l[0]).pop();st.lvUp=lv?lv[1]:'';}
       st.res={e:r.G[1],n:r.G[2],say:r.G[3],tip:r.tip};try{localStorage.setItem(BOK,JSON.stringify(st));}catch(_){}
-      ttak.chime();const w=b.closest('.bokWrap');b.outerHTML=softTone(bokRes(st));w.classList.add('pop');},450);});
+      ttak.chime();const w=b.closest('.bokWrap');w.querySelectorAll('.bokHow').forEach(x=>x.remove());b.outerHTML=softTone(bokRes(st));w.classList.add('pop');},450);});
 
   // ── ③ 나만의 도깨비 부적(올해 제일 약한 일을 메워 주는 부적, 배경화면·공유용) ──
   const BJ={money:['招財進寶','막힌 재물 길 뚫는 부적','재물'],promo:['官運亨通','일·자리 문 여는 부적','일'],people:['人緣和合','귀인 불러오는 부적','사람'],health:['百病消滅','몸 지켜 주는 부적','건강'],exam:['學業成就','시험·공부 붙여 주는 부적','합격'],love:['姻緣成就','좋은 인연 이어 주는 부적','인연'],biz:['生意興隆','장사·사업 번창 부적','사업'],home:['家和萬事','집안 화목하게 하는 부적','화목'],safe:['出入平安','오가는 길 지켜 주는 부적','안전'],wish:['萬事亨通','모든 일 술술 풀리는 부적','소원']};

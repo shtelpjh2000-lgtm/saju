@@ -327,3 +327,8 @@ body.jiOpen{overflow:hidden}body.jiOpen #homeBtn,body.jiOpen .bnav{display:none!
 .dayHit b{display:block;font-size:24px;line-height:1.35;font-weight:900;color:#e0242b}
 .dayHit span{display:block;margin-top:6px;font-size:16px;line-height:1.5;color:#7d1610;font-weight:700}
 .dayHit b,.dayHit span{word-break:keep-all}
+
+/* 엽전: 한 줄 + 막대 + 작은 한 줄로 단순하게 */
+.bokHow{padding:10px 14px;text-align:center}
+.bokHow .bhNow{font-size:17px;color:#7a4a10;margin:0}
+.bokHow .bhT{font-size:13px;font-weight:600;color:#9a7a50;margin:4px 0 0}
