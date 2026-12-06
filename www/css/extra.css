@@ -339,3 +339,9 @@ body.jiOpen{overflow:hidden}body.jiOpen #homeBtn,body.jiOpen .bnav{display:none!
 .bjBuy{display:block;width:100%;margin:6px 0 0;padding:11px;font-size:16px;font-weight:800;border-radius:12px;border:2px solid #e0a040;background:linear-gradient(135deg,#fff3c9,#ffe08a);color:#7a3e05}
 .bjBuy[disabled]{opacity:.55;background:#f7efe0}
 .bjBuy small{font-weight:600}
+/* 결제 창(돈 또는 엽전) */
+.payOv{position:fixed;inset:0;z-index:470;background:rgba(30,16,40,.55);display:flex;align-items:center;justify-content:center;padding:20px}
+.payBox{background:#fffaf0;border-radius:20px;padding:18px;max-width:340px;width:100%;text-align:center;border:3px solid #ffd27a}
+.payT{font-size:19px;margin:0 0 12px}.payBox button{display:block;width:100%;margin:8px 0;padding:13px;font-size:17px;font-weight:800;border-radius:14px;border:0}
+.payCard{background:#e8e3f5;color:#5a4a8a}.payCoin{background:linear-gradient(135deg,#ffe08a,#f6b73c);color:#6a3a05}.payBox button[disabled]{opacity:.55}
+.payBox small{display:block;font-size:13px;font-weight:600}.payN{font-size:13px;color:#8a6a40;margin:6px 0}.payX{background:none!important;color:#999;font-size:15px!important}

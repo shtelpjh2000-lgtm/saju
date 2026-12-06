@@ -2380,7 +2380,7 @@ const TART={exam:[['seodang','chaek'],['gamchal']],jobget:[['daejang','hojak'],[
   const bokSave=st=>{try{localStorage.setItem(BOK,JSON.stringify(st));}catch(_){}};
   function bokHow(st){const c=st.coins||0,ow=st.owned||{},nx=BOKLV.find(l=>!ow[l[2]]);
     return '<div class="bokHow"><p class="bhNow">🪙 내 엽전 <b>'+c+'닢</b></p>'+
-      '<p class="bhUse">엽전은 이 앱의 <b>돈</b>일세 — 돈 대신 엽전으로 부적을 꾸미네</p>'+
+      '<p class="bhUse">엽전은 이 앱의 <b>돈</b>일세 — 부적 꾸미기는 물론, 앞으로 생길 <b>유료 풀이(작명 등)도 돈 대신 엽전으로</b> 낼 수 있네</p>'+
       (nx?'<div class="bhBar"><i style="width:'+Math.min(100,Math.round(c/nx[0]*100))+'%"></i></div><p class="bhT">'+(c>=nx[0]?'🎉 <b>'+nx[1]+'</b>을 살 수 있네! 부적 받기에서 쓰게':'<b>'+nx[1]+'</b>('+nx[0]+'닢)까지 '+(nx[0]-c)+'닢')+'<br>매일 두드리면 쌓이고, 7일 이어 두드리면 +7닢</p>':'<p class="bhT">부적 꾸미기를 다 샀네! 🎉 엽전은 계속 모아 두게</p>')+'</div>';}
   function bokHtml(){const st=bokLoad(),today=ymdS(new Date());const done=st.last===today&&st.res;
     return '<div class="bokWrap"><p class="ygH">오늘의 방망이<small>하루 한 번, 두드리면 오늘 복이 나오네</small></p>'+
@@ -2487,6 +2487,19 @@ const TART={exam:[['seodang','chaek'],['gamchal']],jobget:[['daejang','hojak'],[
     return {c,B,k};}
   async function bjMake(k){let r=await bjCanvas(true,k);try{r.c.toDataURL();}catch(e){r=await bjCanvas(false,k);}return r;}
   let bjLast=null;
+  // ── 결제 준비: 유료 항목은 '💳 돈으로' 또는 '🪙 엽전으로' 낼 수 있게(돈 결제는 스토어 결제를 붙이면 열림) ──
+  // 쓰는 법: window.__pay('jm', ()=>{ 결제 뒤 할 일 }) — PAY_ITEMS에 값 넣고 on:true로 바꾸면 그 기능 앞에 결제 창이 뜸
+  const PAY_ITEMS={jm:{name:'좋은 이름 받기(작명)',won:9900,coins:100,on:false}};const PAYK='hongmyeongguk.paid';
+  const paidGet=()=>{try{return JSON.parse(localStorage.getItem(PAYK)||'{}')||{};}catch(e){return {};}};
+  window.__pay=function(id,ok){const it=PAY_ITEMS[id];if(!it||!it.on||paidGet()[id]){ok&&ok();return;}
+    const st=bokLoad(),c=st.coins||0,o=document.createElement('div');o.className='payOv';
+    o.innerHTML='<div class="payBox"><p class="payT">🔓 <b>'+it.name+'</b></p><button type="button" class="payCard" disabled>💳 '+it.won.toLocaleString()+'원으로 결제 <small>(곧 열려요)</small></button>'+
+      '<button type="button" class="payCoin"'+(c<it.coins?' disabled':'')+'>🪙 엽전 '+it.coins+'닢으로 내기 <small>(내 엽전 '+c+'닢'+(c<it.coins?' · '+(it.coins-c)+'닢 모자람':'')+')</small></button><p class="payN">엽전은 오늘의 방망이를 매일 두드리면 모여요.</p><button type="button" class="payX">닫기</button></div>';
+    document.body.appendChild(o);o.querySelector('.payX').onclick=()=>o.remove();
+    o.querySelector('.payCoin').onclick=()=>{const s2=bokLoad();if((s2.coins||0)<it.coins)return;s2.coins-=it.coins;bokSave(s2);const p=paidGet();p[id]=true;try{localStorage.setItem(PAYK,JSON.stringify(p));}catch(e){}o.remove();
+      document.querySelectorAll('.bokWrap .bokHow').forEach(x=>{x.outerHTML=bokHow(s2);});ok&&ok();};};
+  // 작명은 유료로 켤 때(PAY_ITEMS.jm.on=true) '좋은 이름 받기' 앞에 결제 창(돈 또는 엽전)
+  {const jg=$('jmGo');if(jg)jg.addEventListener('click',e=>{if(jg.__ok){jg.__ok=false;return;}const it=PAY_ITEMS.jm;if(!it.on||paidGet().jm)return;e.preventDefault();e.stopImmediatePropagation();window.__pay('jm',()=>{jg.__ok=true;jg.click();});},true);}
   // 엽전 가게: 돈 대신 엽전으로 부적 꾸미기
   function bjShopHtml(){const st=bokLoad(),c=st.coins||0,ow=st.owned||{},L=BOKLV.filter(l=>!ow[l[2]]);if(!L.length)return '';
     return '<div class="bjShop"><p>🪙 내 엽전 <b>'+c+'닢</b> · 엽전으로 부적 꾸미기</p>'+L.map(([n,lab,id])=>'<button type="button" class="bjBuy" data-i="'+id+'" data-n="'+n+'"'+(c<n?' disabled':'')+'>'+(id==='fu'?'🔴':'🟨')+' '+lab+' <b>'+n+'닢</b>'+(c<n?' <small>('+(n-c)+'닢 모자람)</small>':'')+'</button>').join('')+'</div>';}
