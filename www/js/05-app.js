@@ -1943,6 +1943,23 @@ const TART={exam:[['seodang','chaek'],['gamchal']],jobget:[['daejang','hojak'],[
     gen:[['hojak','cheonja','ilwol'],['ilwol','munyeo']],caution:[['munyeo','gamchal','honga','sansin'],['munyeo','gamchal','honga','sansin']],samjae:[['munyeo','sansin','honga'],['munyeo','sansin','honga']]};
   const artOf=(t,gi)=>{const L=TART[t];return L?pickArt(gi<=1?L[0]:L[1],(lastQ||'')+t):null;};
   // 삼재 질문: '언제 끝나'·'언제 들어'·'들었나'를 그대로 받아 해·단계로 바로 답함
+  // 시험을 집안 둘이 같이 볼까: '남편은 2차, 나까지?' '그럼 나도 시험 보라고?' → 남편 운(궁합에 넣은 생일)과 내 운을 견줘 할지 말지 딱 말함
+  function duoTalk(K,gi){const q=lastQ||'',Y=K.Y,C=window.__duoCtx||{},sp=(q.match(/남편|아내|와이프|신랑/)||[])[0]||C.sp||(base.input.sex==='F'?'남편':'아내'),spJ=sp+jo(sp,'은','는');
+    const step=/2차/.test(q)?'2차':/1차/.test(q)&&!/합격했|붙었/.test(q)?'1차':/(남편|아내|와이프|신랑)/.test(q)?'시험':(C.step||'시험');window.__duoCtx={sp,step,off:yrOff};const stepI=step+jo(step,'이','가'),yl=Y===new Date().getFullYear()?'올해':Y===new Date().getFullYear()+1?'내년':Y+'년';
+    let ps=null,pnm='';try{const P=JSON.parse(localStorage.getItem('hongmyeongguk.partner')||'null');if(P&&P.y){const P2=v=>String(v).padStart(2,'0'),keep=base;
+      try{base=baseFromProfile({name:P.name||'',d:P.y+'-'+P2(P.m)+'-'+P2(P.d),t:P.t||'12:00',sex:P.sex||'M',adj:true});ps=scoreOf('exam',Y);pnm=P.name||'';}finally{base=keep;}}}catch(e){}
+    const pg=ps==null?null:grade(ps),meGood=gi<=1,meMid=gi===2;
+    const asked=/나도|나까지|저도|저까지/.test(q),follow=/그럼|그러면/.test(q)&&asked&&!/남편|아내|와이프|신랑/.test(q);
+    let v,L=[];
+    if(meGood)v='📚 <b>자네도 '+yl+' 시험 운이 좋은 편이라, 같이 해 두면 손해는 없네.</b> 다만 순서는 '+sp+' '+stepI+' 먼저일세.';
+    else if(meMid)v='🙂 <b>'+(follow?'꼭 보라는 말은 아닐세.':'굳이 자네까지 서두를 필요는 없네.')+'</b> 자네 시험 운은 '+yl+' 보통이라, 하고 싶으면 '+sp+' '+step+' 끝난 뒤에 시작해도 늦지 않네.';
+    else v='🌱 <b>'+(follow?'아닐세, 지금 꼭 보라는 말이 아닐세.':'굳이 자네까지 딸 필요는 없네.')+'</b> 자네는 '+yl+' 시험 운이 약한 편이라, '+sp+' 뒷바라지와 집안 일정을 챙기는 쪽이 더 큰 복이 되네.';
+    if(!follow||ps!=null){if(ps!=null)L.push('🎯 '+(pnm||sp)+jo(pnm||sp,'의','의')+' '+step+'('+yl+')는 '+(pg<=1?'<b>붙을 운이 받쳐 주네.</b> 지금처럼만 하면 되네.':pg===2?'<b>해 볼 만하네.</b> 막판 실전 연습이 승부를 가르네.':'<b>쉽지 않은 해라</b> 한 번 더 볼 각오로 길게 준비하게.'));
+      else L.push('🎯 '+sp+' '+step+' 운은 '+sp+' 생일로 봐야 정확하네. <b>궁합</b>에 '+sp+' 생일을 넣어 두면 다음엔 '+sp+' 운으로 바로 짚어 주지.');}
+    L.push('👫 '+(meGood?'둘이 같은 공부를 하면 서로 묻고 가르치며 둘 다 빨리 붙는 쪽일세.':'한 집에서 둘이 동시에 시험을 보면 둘 다 지치기 쉽네. 한 사람씩 차례로 가는 게 집안에 이롭네.'));
+    const cal=meGood&&K.bestDays&&K.bestDays[0]&&K.bestDays[0][0]?calLink(K.bestDays[0][0],'시험 공부 시작'):'';
+    return '<p class="dkOpen">'+(follow?'허허, 자네도 보라는 말이냐고? 딱 짚어 주지.':spJ+' '+step+', 자네까지 해야 하나 말이구먼. 어디 보자.')+'</p><p class="ansV">'+v+'</p>'+L.map(x=>'<p>'+x+'</p>').join('')+cal+
+      '<p class="hanSu">💡 <b>도깨비의 한 수</b> '+(meGood?'같이 한다면 '+sp+' 시험 날짜에 맞춰 자네는 한 박자 뒤에 가게. 집안 기운이 한쪽으로 몰려야 붙네.':sp+' 시험 날엔 따뜻한 밥 한 끼와 "잘할 거야" 한마디가 제일 큰 부적일세.')+'</p>';}
   function samTalk(K,gi){const S=K.sam,q=lastQ||'',Y=K.Y,now=Y0now();const yy=y=>y===now?'올해':y===now+1?'내년':y+'년';
     const endQ=/끝|풀리|나가|벗어|빠져|지나|언제까지|몇 ?년까지/.test(q),startQ=/들어|드는|들까|시작|언제 ?와|다음/.test(q)&&!endQ;
     const stg=['들어오는 해(들삼재)','한가운데 머무는 해(눌삼재)','나가는 해(날삼재)'];let v,more=[];
@@ -1965,6 +1982,7 @@ const TART={exam:[['seodang','chaek'],['gamchal']],jobget:[['daejang','hojak'],[
       flowP='<p>먼저 지친 흐름 얘기부터 하세. '+(cr&&cr.g<=-1?'지금은 <b>'+PLQ[cr.k]+'</b> 쪽 짐이 무거운 때라 지치는 게 당연하네. ':'크게 나쁜 흐름은 아니니 너무 걱정 말게. ')+(gm?'올해 안에선 <b>'+gm.lab+'</b>부터 숨통이 트이고, ':'')+(nx?'큰 흐름은 <b>'+nx.from+'세</b>부터 확 바뀌네.':'조금씩 나아지는 흐름일세.')+' 그다음 물은 일을 보세.</p>';}catch(e){}}
     seed=hsh((lastQ||'')+t);
     if(D.special==='samjae'&&K.sam)return samTalk(K,gi);
+    {const q=lastQ||'';if(/^(exam|jobget)$/.test((T[t]&&T[t].base)||t)&&(/나도|나까지|저도|저까지|같이 (?:볼|봐|따|칠)/.test(q)||/(남편|아내|와이프|신랑)/.test(q)&&/(1차|2차|시험|자격증|합격)/.test(q)))return duoTalk(K,gi);}
     const link=prevT&&T[prevT]&&prevT!==t&&T[prevT].n!==D.n?pv(['아까 '+T[prevT].n+' 얘기에 이어서, 이번엔 '+D.n+' 말이구먼. ','그래, '+T[prevT].n+' 다음엔 '+D.n+jo(D.n,'이','가')+' 마음에 걸렸구먼. ']):'';
     let v;
     if(sp)v=D.e+' '+hage(D.v[gi]);
@@ -2724,6 +2742,7 @@ const TART={exam:[['seodang','chaek'],['gamchal']],jobget:[['daejang','hojak'],[
     else if(cx.rest&&['jobget','jobmove','promo','career'].includes(hit0))profNote='지금은 일을 쉬고 있으니, 새로 맡을 일·활동으로 보겠네.';
     else if(cx.senior&&hit0==='child')profNote='자녀 일은 자녀 결혼·손주 쪽까지 함께 보겠네.';
     let hit=intentOf(hit0,q);
+    if(window.__duoCtx&&/그럼|그러면/.test(q)&&/나도|저도|나까지|저까지/.test(q)){hit=T.exam?'exam':hit;if(!/올해|내년|\d{2,4}\s*년/.test(q))setYr(window.__duoCtx.off||0);}
     if(window.__jobFit&&window.__jobFit(q)&&/맞아|맞을|맞나|맞는지|어울|적성|해도 될|괜찮|어때|어떨|할까|하면/.test(q)&&T.career&&!/언제|몇 ?월|시기/.test(q))hit='career';
     const pl=placeOf(q),goV=/가야|가려|이사|이동|옮기|옮길|갈까|가면|갈건데|간다|가는|내려가|올라가|이전/.test(q);
     if((pl.said||(pl.to&&goV))&&!/주식|코인|투자/.test(q)){hit=T.move?'move':hit;whereQ=true;}
