@@ -321,3 +321,9 @@ body.jiOpen{overflow:hidden}body.jiOpen #homeBtn,body.jiOpen .bnav{display:none!
 .bokHow .bhT{font-size:16px;font-weight:800;color:#a8620f}
 .bhBar{height:10px;border-radius:6px;background:#f6ead2;overflow:hidden;margin:8px 0 6px}.bhBar i{display:block;height:100%;background:linear-gradient(90deg,#f6c453,#e0962a)}
 .bokHow .bhNow{margin:0;font-size:15px;color:#7a4a10}
+/* 하루 운: 그날 가장 두드러진 한 가지(빨간 글씨) */
+.dayHit{margin:12px 0 10px;padding:14px 16px;border-radius:16px;background:#fff4f4;border:2.5px solid #e0242b;box-shadow:0 4px 14px rgba(224,36,43,.15);text-align:center}
+.dayHit small{display:block;font-size:13px;font-weight:700;color:#b5121c;letter-spacing:.5px;margin-bottom:4px}
+.dayHit b{display:block;font-size:24px;line-height:1.35;font-weight:900;color:#e0242b}
+.dayHit span{display:block;margin-top:6px;font-size:16px;line-height:1.5;color:#7d1610;font-weight:700}
+.dayHit b,.dayHit span{word-break:keep-all}

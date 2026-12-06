@@ -28,6 +28,7 @@
 - **풀이끼리 말이 엇갈리지 않게(사용자 요청)**: 힘(센/여린 `strong`)·성격 바탕(世 오행 `seE`)·돈 체질(`mType`)은 기문 풀이(Haeseok.interpret, `seE`·`mType`도 돌려줌) 하나가 기준. 사주 명리 줄(`__mrWeave`)은 그와 부딪히면 뺌(성격 비유 PERS·PAL8 성정 줄 안 씀, 많은/없는 십성 줄은 `clash`로 거름, 돈 줄은 안 씀, 합충 해는 3년 안만). 한마디로의 '일'은 `JOBS.pick` 묶음 말로(여린 사람에겐 비겁 '내 판' 일 안 고름). 55세↑ 학업·자격증 말 대신 경험·문서·집. 첫 화면 지난 일이 올해를 짚었으면 올해 큰일 줄은 '위에서 짚은 그 고비'로. 주제별 때 줄은 '돈은/일은' 붙이고 같은 때 두 번 말하지 않음
 - 규칙 근거: `docs/운곡-규칙-요약.md`, 대조 기록·미해결: `docs/참고자료.md`
 
+- 하루 운(renderDay) 배지 밑 빨간 상자 `.dayHit`: 그날 가장 두드러진 한 가지(지지 육친 `x.d.k` 기준, 충이면 "계획이 틀어지기 쉬운 날", 육합·공망 덧말, 오늘 아니면 "이날"), 줄끼리 엇갈림 막기(兄·鬼 날의 돈 줄은 "돈 나갈 일", 좋은 날의 걱정거리 줄은 "작은 걱정 하나")
 - 매일 일진 알림(05-app.js `alSchedule`/`buildNotifications`, LocalNotifications 60일치): 정해진 시각에 오도록 정확한 알람(`isExactNotification:true`, `allowWhileIdle`). build.yml은 SCHEDULE_EXACT_ALARM을 지우지 않음. 저장 버튼 누를 때만 '알람 및 리마인더' 허용 화면(`changeExactNotificationSetting`), 앱 열 때·돌아올 때 자동 재예약은 화면 없이(허용 안 됐으면 늦을 수 있다고 안내). 알림을 누르면 `window.__onNotif(date)`(이벤트가 화면 준비 전에 와도 load 뒤 350ms에 실행, 나중 스크립트가 덮어쓰지 않게) → `openDay(date)`: `window.__fromNotif`로 시작 화면(세 번 두드리기) 건너뛰고, 저장된 명국으로 운 보기 → 운세 › 오늘 운세(il) 그날 → "하루 운" 제목으로 스크롤
 
 ## 검사 (고친 뒤 꼭)

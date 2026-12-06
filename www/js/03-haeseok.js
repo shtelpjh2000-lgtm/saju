@@ -757,7 +757,7 @@
     const want = strong === 'weak' ? ['父', '兄'] : strong === 'strong' ? ['財', '孫', '官'] : ['父', '財', '孫'];
     const dirs = [1, 2, 3, 4, 6, 7, 8, 9].filter(q => want.includes(rel(rs.heavN[q])) && !rs.kong.has(q)).map(q => DIRK[q]);
     if (dirs.length) lines.push('도움 되는 방향은 ' + dirs.slice(0, 3).join('·') + '쪽이에요.');
-    return { gz, g, k, p, lines, summary: DAY[k] };
+    return { gz, g, k, kh, p, lines, summary: DAY[k], rw, zchong, kong: rs.kong.has(p) };
   }
 
   const api = { salWords, interpret, yearly, daily, relations, pickFor, judge, wonbi, gradeOf, sals, salsung, missingLq, jinyong, subLq, dongNums, junDong, wonbiDay, touchul };

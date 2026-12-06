@@ -570,8 +570,14 @@ function renderDay(){
   let h='<h2>☀️ '+y+'.'+m+'.'+d+' 일진</h2><span class="badge">'+x.d.gz+'일 · 음력 '+Math.abs(l.getMonth())+'.'+l.getDay()+' · '+c[1]+'</span>';
   // 계산 설명은 빼고 그날 뜻만 쉬운 말로
   const easyL=x.d.lines.map(t=>{if(/홍국수로 바꾸면/.test(t))return t.replace(/^.*?에 해당해요\. /,'');if(/^일진 천간/.test(t))return '';
-    const m=/그날 (.+?) 쪽 일이 눈에 띄어요/.exec(t);if(m)return '그날은 '+m[1]+' 쪽 일이 눈에 잘 들어와요.';
+    const m=/그날 (.+?) 쪽 일이 눈에 띄어요/.exec(t);if(m){if(m[1]==='돈·실속'&&/^(兄|鬼)$/.test(x.d.k))return '그날은 돈 나갈 일이 눈에 잘 띄니 지갑을 단단히 하세요.';if(m[1]==='걱정거리'&&x.d.g>=0.5)return '좋은 날이지만 작은 걱정거리 하나는 끼어 있으니 한 번 더 살피세요.';return '그날은 '+m[1]+' 쪽 일이 눈에 잘 들어와요.';}
     return t.replace(/^(?:일진이 世와 (?:육합|충)이라|태어난 날의 지지\([^)]*\)와 충하는 날이라|그날 자리가 공망이라) /,'');}).filter(Boolean);
+  // 그날 운 중 가장 두드러진 한 가지를 빨간 글씨로 크게(기억에 남게)
+  {const D=x.d,K={財:['💰','돈 냄새 나는 날!','미뤄 둔 돈 얘기·거래는 오늘 꺼내게.'],父:['📜','도장 찍기 좋은 날!','계약·서류·윗사람 부탁은 오늘 하게.'],兄:['👛','지갑 단속하는 날!','어울리되 한턱·보증·돈 빌려주기는 오늘 하지 말게.'],孫:['🌱','첫발 떼는 날!','미뤄 둔 일을 오늘 시작하게.'],官:['🏅','인정받는 날!','맡은 일 하나를 오늘 확실히 끝내게.'],鬼:['🛑','몸조심·말조심하는 날!','큰 결정과 무리한 일정은 내일로 미루게.']};
+    let P=K[D.k]||K.孫;if(D.rw&&D.rw.includes('충')||D.zchong)P=['⚡','계획이 틀어지기 쉬운 날!','약속이 바뀌어도 웃고 넘기면 오히려 일이 풀리네.'];else if(D.rw&&D.rw.includes('육합')&&D.g>=0.5)P=[P[0],P[1].replace(/!$/,'')+' — 술술 맞아떨어지네!',P[2]];
+    if(D.kong)P=[P[0],P[1],P[2]+' 다만 기대는 반만 하게.'];
+    const n0=new Date(),td=n0.getFullYear()===y&&n0.getMonth()+1===m&&n0.getDate()===d,W=t=>td?t:t.replace(/오늘/g,'이날');
+    h+='<div class="dayHit"><small>'+W('오늘 이것 하나만 기억하게')+'</small><b>'+P[0]+' '+P[1]+'</b><span>'+W(P[2])+'</span></div>';}
   h+='<p class="ansV">'+x.d.gz+'일 · '+c[1]+'</p>'+easyL.map(t=>'<p>'+t+'</p>').join('');
   h+='<h4>'+y+'년 '+m+'월 일진 달력</h4><div class="cal">'+['일','월','화','수','목','금','토'].map(w=>'<div class="wd">'+w+'</div>').join('');
   const first=new Date(y,m-1,1).getDay(),last=new Date(y,m,0).getDate();
