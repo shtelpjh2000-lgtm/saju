@@ -2375,19 +2375,21 @@ const TART={exam:[['seodang','chaek'],['gamchal']],jobget:[['daejang','hojak'],[
   const BOKT={財:'돈 들어올 구석을 챙겨 보게.',官:'윗사람한테 부탁하거나 일 얘기 꺼내기 좋네.',孫:'새로 시작하거나 바람 쐬러 나가기 좋네.',父:'서류·계약·공부에 손대기 좋네.',兄:'친구·동료와 함께하면 일이 커지네.',鬼:'무리하지 말고 일찍 쉬면 복이 지켜지네.'};
   function bokToday(){const n=new Date();const x=dayInfo(n.getFullYear(),n.getMonth()+1,n.getDate(),{});const g=x.d.g;const G=BOKG.find(z=>g>=z[0]);return {G,tip:BOKT[x.d.k]||''};}
   // 엽전 쓰임: 모으면 부적에 금빛 상이 붙음(30닢 금색 福 도장, 100닢 금박 테두리) + 7일 이어 두드리면 7닢 덤
-  const BOKLV=[[30,'금색 福 도장','부적에 금색 <b>福</b> 도장이 하나 더 찍히네'],[100,'금박 테두리','부적 테두리가 <b>금박</b>으로 바뀌네']];
-  function bokHow(st){const c=st.coins||0,nx=BOKLV.find(l=>c<l[0]);
-    return '<div class="bokHow"><p class="bhNow">🪙 엽전 <b>'+c+'닢</b>'+(nx?' · <b>'+nx[0]+'닢</b>이면 부적에 <b>'+nx[1]+'</b>':' · 금빛 부적 완성! 🎉')+'</p>'+
-      '<div class="bhBar"><i style="width:'+Math.min(100,Math.round(c/(nx?nx[0]:100)*100))+'%"></i></div>'+
-      '<p class="bhT">매일 두드리면 엽전이 쌓이네 · 7일 이어 두드리면 +7닢</p></div>';}
+  // 엽전 = 이 앱의 돈: 모아서 부적 꾸미기를 돈 대신 엽전으로 삼(한 번 사면 늘 붙음, st.owned)
+  const BOKLV=[[30,'금색 福 도장','fu'],[100,'금박 테두리','gold']];
+  const bokSave=st=>{try{localStorage.setItem(BOK,JSON.stringify(st));}catch(_){}};
+  function bokHow(st){const c=st.coins||0,ow=st.owned||{},nx=BOKLV.find(l=>!ow[l[2]]);
+    return '<div class="bokHow"><p class="bhNow">🪙 내 엽전 <b>'+c+'닢</b></p>'+
+      '<p class="bhUse">엽전은 이 앱의 <b>돈</b>일세 — 돈 대신 엽전으로 부적을 꾸미네</p>'+
+      (nx?'<div class="bhBar"><i style="width:'+Math.min(100,Math.round(c/nx[0]*100))+'%"></i></div><p class="bhT">'+(c>=nx[0]?'🎉 <b>'+nx[1]+'</b>을 살 수 있네! 부적 받기에서 쓰게':'<b>'+nx[1]+'</b>('+nx[0]+'닢)까지 '+(nx[0]-c)+'닢')+'<br>매일 두드리면 쌓이고, 7일 이어 두드리면 +7닢</p>':'<p class="bhT">부적 꾸미기를 다 샀네! 🎉 엽전은 계속 모아 두게</p>')+'</div>';}
   function bokHtml(){const st=bokLoad(),today=ymdS(new Date());const done=st.last===today&&st.res;
     return '<div class="bokWrap"><p class="ygH">오늘의 방망이<small>하루 한 번, 두드리면 오늘 복이 나오네</small></p>'+
       (done?bokRes(st):'<button type="button" class="bokGo"><span class="bang"></span> 방망이 두드리기 <b>뚝딱!</b></button>'+bokHow(st))+'</div>';}
-  function bokRes(st){const r=st.res;return '<div class="bokRes"><span class="bokE">'+r.e+'</span><div><b>'+r.n+'</b> 나왔네!<br>'+r.say+' '+r.tip+'</div></div><p class="bokSt">🔥 '+(st.streak||1)+'일째 두드리는 중'+(st.bonus?' · 7일 덤 <b>+7닢</b>!':'')+(st.lvUp?'<br>🎉 <b>'+st.lvUp+'</b>을 얻었네! 부적을 다시 받으면 붙어 있네.':'')+'</p>'+bokHow(st);}
+  function bokRes(st){const r=st.res;return '<div class="bokRes"><span class="bokE">'+r.e+'</span><div><b>'+r.n+'</b> 나왔네!<br>'+r.say+' '+r.tip+'</div></div><p class="bokSt">🔥 '+(st.streak||1)+'일째 두드리는 중'+(st.bonus?' · 7일 덤 <b>+7닢</b>!':'')+(st.lvUp?'<br>🎉 이제 엽전으로 <b>'+st.lvUp+'</b>을 살 수 있네!':'')+'</p>'+bokHow(st);}
   document.addEventListener('click',e=>{const b=e.target.closest('.bokGo');if(!b||!base)return;
     ttak.hit();b.classList.add('swing');setTimeout(()=>{let r;try{r=bokToday();}catch(_){return;}
       const st=bokLoad(),n=new Date(),today=ymdS(n),y=new Date(n);y.setDate(y.getDate()-1);
-      if(st.last!==today){const c0=st.coins||0;st.streak=st.last===ymdS(y)?(st.streak||0)+1:1;st.bonus=st.streak%7===0;st.coins=c0+r.G[4]+(st.bonus?7:0);st.last=today;const lv=BOKLV.filter(l=>c0<l[0]&&st.coins>=l[0]).pop();st.lvUp=lv?lv[1]:'';}
+      if(st.last!==today){const c0=st.coins||0;st.streak=st.last===ymdS(y)?(st.streak||0)+1:1;st.bonus=st.streak%7===0;st.coins=c0+r.G[4]+(st.bonus?7:0);st.last=today;const lv=BOKLV.filter(l=>!(st.owned||{})[l[2]]&&c0<l[0]&&st.coins>=l[0]).pop();st.lvUp=lv?lv[1]:'';}
       st.res={e:r.G[1],n:r.G[2],say:r.G[3],tip:r.tip};try{localStorage.setItem(BOK,JSON.stringify(st));}catch(_){}
       ttak.chime();const w=b.closest('.bokWrap');w.querySelectorAll('.bokHow').forEach(x=>x.remove());b.outerHTML=softTone(bokRes(st));w.classList.add('pop');},450);});
 
@@ -2461,10 +2463,10 @@ const TART={exam:[['seodang','chaek'],['gamchal']],jobget:[['daejang','hojak'],[
     g.textAlign='center';g.textBaseline='alphabetic';g.fillStyle='#7d1610';g.font='700 50px '+S;g.fillText(B[1],W/2,2142);
     g.fillStyle='#6b3a12';g.font='700 32px '+S;g.fillText((nm?nm+' 本命 · ':'')+Y+(gz?' '+gz+'年':'년')+' 守護',W/2,2196);
     // 엽전 상: 30닢 금색 福 도장, 100닢 금박 안쪽 테두리
-    {let co=0;try{co=bokLoad().coins||0;}catch(e){}
+    {let ow={};try{ow=bokLoad().owned||{};}catch(e){}
       const gold=(x0,y0,x1,y1)=>{const gg=g.createLinearGradient(x0,y0,x1,y1);gg.addColorStop(0,'#fff1b0');gg.addColorStop(.35,'#e2b33c');gg.addColorStop(.6,'#fbe7a1');gg.addColorStop(1,'#b8861e');return gg;};
-      if(co>=100){g.save();g.strokeStyle='#7a5208';g.lineWidth=20;g.strokeRect(116,116,W-232,H-232);g.strokeStyle=gold(0,0,W,H);g.lineWidth=14;g.strokeRect(116,116,W-232,H-232);g.strokeStyle='#9a6a10';g.lineWidth=2;g.strokeRect(134,134,W-268,H-268);g.restore();}
-      if(co>=30){const fx=W/2+150,fy=2010;g.save();g.beginPath();g.arc(fx,fy,54,0,7);g.fillStyle=gold(fx-54,fy-54,fx+54,fy+54);g.fill();g.lineWidth=4;g.strokeStyle='#9a6a10';g.stroke();
+      if(ow.gold){g.save();g.strokeStyle='#7a5208';g.lineWidth=20;g.strokeRect(116,116,W-232,H-232);g.strokeStyle=gold(0,0,W,H);g.lineWidth=14;g.strokeRect(116,116,W-232,H-232);g.strokeStyle='#9a6a10';g.lineWidth=2;g.strokeRect(134,134,W-268,H-268);g.restore();}
+      if(ow.fu){const fx=W/2+150,fy=2010;g.save();g.beginPath();g.arc(fx,fy,54,0,7);g.fillStyle=gold(fx-54,fy-54,fx+54,fy+54);g.fill();g.lineWidth=4;g.strokeStyle='#9a6a10';g.stroke();
         g.fillStyle='#8a1a10';g.font='700 62px '+S;g.textAlign='center';g.textBaseline='middle';g.fillText('福',fx,fy+3);g.restore();}}
     // 접은 자국(세로 한 번, 가로 두 번)과 가장자리 그늘
     const fold=(x0,y0,x1,y1)=>{g.lineWidth=2;g.strokeStyle='rgba(90,55,10,.16)';g.beginPath();g.moveTo(x0,y0);g.lineTo(x1,y1);g.stroke();g.strokeStyle='rgba(255,246,210,.28)';g.beginPath();g.moveTo(x0+2,y0+2);g.lineTo(x1+2,y1+2);g.stroke();};
@@ -2485,6 +2487,13 @@ const TART={exam:[['seodang','chaek'],['gamchal']],jobget:[['daejang','hojak'],[
     return {c,B,k};}
   async function bjMake(k){let r=await bjCanvas(true,k);try{r.c.toDataURL();}catch(e){r=await bjCanvas(false,k);}return r;}
   let bjLast=null;
+  // 엽전 가게: 돈 대신 엽전으로 부적 꾸미기
+  function bjShopHtml(){const st=bokLoad(),c=st.coins||0,ow=st.owned||{},L=BOKLV.filter(l=>!ow[l[2]]);if(!L.length)return '';
+    return '<div class="bjShop"><p>🪙 내 엽전 <b>'+c+'닢</b> · 엽전으로 부적 꾸미기</p>'+L.map(([n,lab,id])=>'<button type="button" class="bjBuy" data-i="'+id+'" data-n="'+n+'"'+(c<n?' disabled':'')+'>'+(id==='fu'?'🔴':'🟨')+' '+lab+' <b>'+n+'닢</b>'+(c<n?' <small>('+(n-c)+'닢 모자람)</small>':'')+'</button>').join('')+'</div>';}
+  document.addEventListener('click',async e=>{const b=e.target.closest('.bjBuy');if(!b||!bjLast)return;const n=+b.dataset.n,id=b.dataset.i,st=bokLoad();if((st.coins||0)<n)return;
+    st.coins-=n;st.owned=Object.assign({},st.owned,{[id]:true});bokSave(st);b.disabled=true;b.textContent='뚝딱! 꾸미는 중…';
+    try{bjLast=await bjMake(bjLast.k);const out=b.closest('.bjOut');out.querySelector('.bjImg').src=bjLast.c.toDataURL('image/jpeg',.9);out.querySelector('.bjShop').outerHTML=bjShopHtml()||'<p class="bjSay">🎉 금빛 부적이 됐네! 앞으로 받는 부적엔 늘 붙어 있네.</p>';
+      document.querySelectorAll('.bokWrap .bokHow').forEach(x=>{x.outerHTML=bokHow(st);});}catch(err){console.warn(err);}});
   // 부적 고르기: 바라는 걸 고르면 그 부적을 써 줌(도깨비 추천 = 올해 제일 약한 일)
   const bjPickHtml=()=>{const rec=bjKind();const ks=[rec,...Object.keys(BJ).filter(k=>k!==rec)];
     return '<p class="bjQ">무엇을 불러올 부적을 써 줄까?</p><div class="bjPicks">'+ks.map(k=>'<button type="button" class="bjPick'+(k===rec?' rec':'')+'" data-k="'+k+'">'+(k===rec?'<small>⭐ 도깨비 추천</small>':'')+BJE[k]+' '+BJ[k][2]+'<em>'+BJ[k][0]+'</em></button>').join('')+'</div>';};
@@ -2492,7 +2501,7 @@ const TART={exam:[['seodang','chaek'],['gamchal']],jobget:[['daejang','hojak'],[
   document.addEventListener('click',async e=>{const b=e.target.closest('.bjPick');if(!b||!base)return;const k=b.dataset.k,rec=bjKind(),out=b.closest('.bjOut');out.querySelectorAll('.bjPick').forEach(x=>x.disabled=true);b.innerHTML='부적 쓰는 중… 뚝딱!';
     try{bjLast=await bjMake(k);
       out.innerHTML='<img class="bjImg" alt="도깨비 부적" src="'+bjLast.c.toDataURL('image/jpeg',.9)+'"><p class="bjSay">'+softTone((k===rec?'올해 자네한테 제일 필요한 건 <b>'+bjLast.B[2]+'</b> 기운이라, ':'자네가 바라는 <b>'+bjLast.B[2]+'</b> 기운을 불러오도록 ')+'<b>'+bjLast.B[1]+'</b>을 붉은 먹으로 써 주었네. 저장해서 휴대폰 배경화면으로 두고 복을 불러 보게.')+'</p><button type="button" class="bjWall">🖼️ 바로 배경화면으로 쓰기</button><div class="bjWallPick" hidden><button type="button" data-w="both">홈·잠금 둘 다</button><button type="button" data-w="home">홈 화면만</button><button type="button" data-w="lock">잠금 화면만</button><button type="button" data-w="sys" class="bjSys">📲 휴대폰 설정 화면으로</button></div><p class="bjWallMsg"></p><button type="button" class="bjShare">💾 부적 저장·보내기</button>';
-      out.insertAdjacentHTML('beforeend','<button type="button" class="bjAgain">🔁 다른 부적 고르기</button>');}catch(err){console.warn(err);out.innerHTML=bjPickHtml();}});
+      out.insertAdjacentHTML('beforeend',bjShopHtml()+'<button type="button" class="bjAgain">🔁 다른 부적 고르기</button>');}catch(err){console.warn(err);out.innerHTML=bjPickHtml();}});
   // 바로 배경화면: 앱은 배경화면 플러그인으로 바로 설정, 웹은 그림을 저장하고 설정하는 법을 알려 줌
   document.addEventListener('click',async e=>{const C=window.Capacitor,nat=C&&C.isNativePlatform&&C.isNativePlatform();
     const wb=e.target.closest('.bjWall');if(wb&&bjLast){const box=wb.parentNode,msg=box.querySelector('.bjWallMsg');

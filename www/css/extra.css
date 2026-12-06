@@ -332,3 +332,10 @@ body.jiOpen{overflow:hidden}body.jiOpen #homeBtn,body.jiOpen .bnav{display:none!
 .bokHow{padding:10px 14px;text-align:center}
 .bokHow .bhNow{font-size:17px;color:#7a4a10;margin:0}
 .bokHow .bhT{font-size:13px;font-weight:600;color:#9a7a50;margin:4px 0 0}
+/* 엽전 = 앱의 돈 */
+.bokHow .bhUse{font-size:14px;line-height:1.5;color:#7a4a10;margin:4px 0 2px}
+.bjShop{margin:6px 0 8px;padding:10px 12px;border-radius:14px;background:#fffaf0;border:1.5px dashed #f1c27d;text-align:center}
+.bjShop p{margin:0 0 6px;font-size:15px;color:#7a4a10}
+.bjBuy{display:block;width:100%;margin:6px 0 0;padding:11px;font-size:16px;font-weight:800;border-radius:12px;border:2px solid #e0a040;background:linear-gradient(135deg,#fff3c9,#ffe08a);color:#7a3e05}
+.bjBuy[disabled]{opacity:.55;background:#f7efe0}
+.bjBuy small{font-weight:600}
