@@ -50,7 +50,7 @@
     {const TK={money:'money',job:'promo',love:'couple',health:'health'}[k];if(TK&&window.__scoreOf&&typeof sceneOf==='function'){const v=window.__scoreOf(TK,new Date().getFullYear());const sc=v!=null?sceneOf(TK,v>=0.95?1:v>=0.37?0.5:0,k):'';if(sc)L.splice(Math.min(k==='job'?2:1,L.length),0,'🎬 <b>올해 이런 일 생기기 쉽네</b> '+sc);}}
     // 가까운 미래부터: 나이별 흐름 줄 중 앞으로 10년 안의 좋은 때(없으면 가장 가까운 무난한 때)
     let when='';{const age=base?ageNow(base):0;const rows=[];for(const nd of nodes){nd.querySelectorAll&&nd.querySelectorAll('.lifeR').forEach(r=>{const m=/(\d+)(?:~(\d+))?세/.exec(r.querySelector('b')?r.querySelector('b').textContent:'');const lp=r.querySelector('.lp');if(m&&lp)rows.push({from:+m[1],to:+(m[2]||m[1]),lv:+((/lv(\d)/.exec(lp.className)||[])[1]||2),t:m[0]});});}
-      const near=rows.filter(x=>x.from<=age+10);let good=near.find(x=>x.lv<=1)||near.find(x=>x.lv===2);const rest=near.find(x=>x.lv===3);
+      const near=rows.filter(x=>x.from<=age+5);let good=near.find(x=>x.lv<=1)||near.find(x=>x.lv===2);const rest=near.find(x=>x.lv===3);
       const ix=['char','money','job','love','health','lucky'].indexOf(k)%3,G=x=>'<b>'+x.t+'</b>';
       const NOW=['바로 지금('+(good?good.t:'')+')이 기회일세. 미루지 말게.','지금('+(good?good.t:'')+')이 잘 풀리는 때니 이때 움직이게.','지금('+(good?good.t:'')+')이 딱 좋은 때일세.'];
       const SOON=[' 가까이는 ',' 머지않아 ',' 조금 있으면 '][ix],REST=['엔 한 박자 쉬어 가게.','엔 숨 고르며 다지게.','엔 무리 말고 지키게.'][ix];

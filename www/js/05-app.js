@@ -413,7 +413,8 @@ function lifeHtml(x,k,sex,age){
     const v=u.g+(C.good.includes(u.k)?1:0)-(C.bad.includes(u.k)?1:0);const c=cls(v);const L=segs[segs.length-1];
     if(L&&L.c===c&&L.k===u.k&&L.to+1>=from){L.to=u.to;}
     else segs.push({from,to:u.to,c,k:u.k,th:[TH[u.k]],why:u.why,marks:u.marks||[]});}
-  { for(let i=segs.length-1;i>=0;i--) if(segs[i].to<age) segs.splice(i,1); if(segs.length&&segs[0].from<age) segs[0].from=age; } // 언제나 지금 나이부터
+  { for(let i=segs.length-1;i>=0;i--) if(segs[i].to<age) segs.splice(i,1); if(segs.length&&segs[0].from<age) segs[0].from=age;
+    for(let i=segs.length-1;i>=0;i--){if(segs[i].from>age+5)segs.splice(i,1);else if(segs[i].to>age+5)segs[i].to=age+5;} } // 앞날은 5년 안만 // 언제나 지금 나이부터
   if(!segs.length)return '';
   const WHO={父:'문서',兄:'사람',孫:'재능',財:'돈',官:'직장',鬼:'골치 아픈',세:'내'};
   // 짧은 말(단어 나열)을 쉬운 완성 문장으로
@@ -638,7 +639,7 @@ function showDetail(p,curPal){
   if(r.kong.has(p))h+='<p><b>공망</b> · 이 궁의 육친은 힘을 제대로 쓰지 못하는 것으로 봐요(왕하면 면공).</p>';
   const [e0,e1]=r.ageE[p],[h0,h1]=r.ageH[p];
   if(yInfo){const ms=Object.keys(MPAL).filter(m=>MPAL[m]===p);if(ms.length)h+='<p><b>월운</b> · 음력 '+ms.join('·')+'월은 이 궁의 천반 '+NUM[r.heavN[p]]+'('+r.lqH[p]+')로 봐요.</p>';if(yInfo.out.hangPal===p)h+='<p><b>행년궁</b> · 올해 큰일이 이 궁에서 드러나요.</p>';}
-  else{const a0=base?ageNow(base):0,L=[[e0,e1],[h0,h1]].filter(([a,c])=>c>=a0).map(([a,c])=>(Math.max(a,a0)===c?c:Math.max(a,a0)+'~'+c)+'세');if(L.length)h+='<p><b>이 칸이 힘을 받는 나이</b> · '+L.join(', ')+'</p>';}
+  else{const a0=base?ageNow(base):0,L=[[e0,e1],[h0,h1]].filter(([a,c])=>c>=a0&&a<=a0+5).map(([a,c])=>{const f=Math.max(a,a0),t=Math.min(c,a0+5);return (f===t?t:f+'~'+t)+'세';});if(L.length)h+='<p><b>이 칸이 힘을 받는 나이</b> · '+L.join(', ')+'</p>';}
   if(curPal&&curPal!==p)h+='<p class="tagline">올해 '+ageNow(r)+'세 대운은 '+PN[curPal]+'궁이에요. 그 칸을 눌러 보세요.</p>';
   $('detail').innerHTML=h;
 }
@@ -1981,17 +1982,17 @@ const TART={exam:[['seodang','chaek'],['gamchal']],jobget:[['daejang','hojak'],[
       else v='🌀 <b>그렇네, '+yy(Y)+jo(yy(Y),'은','는')+' 삼재일세.</b> '+S.st+'~'+S.end+'년 세 해 중 <b>'+stg[S.k]+'</b>라네.';
       more.push('📆 '+S.ani+'띠 삼재: <b>'+S.st+'년</b> 들삼재 → <b>'+(S.st+1)+'년</b> 눌삼재 → <b>'+S.end+'년</b> 날삼재'+(S.end>Y?' · 남은 해 <b>'+(S.end-Y)+'년</b>':''));
       more.push(S.bok?'😊 그래도 '+yy(Y)+jo(yy(Y),'은','는')+' 자네 운 바탕이 좋아서 <b>복삼재</b>일세. 조심만 하면 오히려 기회가 되네.':['🛡️ 들어오는 해라 새로 벌이는 일에 변수가 끼기 쉽네. 큰일은 한 번 더 따져 보게.','🛡️ 가장 깊은 해라 건강·운전·큰돈은 평소보다 조심하게.','🛡️ 나가는 해라 벌여 둔 일을 잘 마무리하면 다음 해부터 확 풀리네.'][S.k]);
-      if(S.next)more.push('다음 삼재는 <b>'+S.next+'~'+(S.next+2)+'년</b>이라 한참 남았네.');
+      if(S.next&&S.next<=now+5)more.push('다음 삼재는 <b>'+S.next+'~'+(S.next+2)+'년</b>일세.');
     }else{
       v=endQ?'🌀 <b>'+(Y===now?'지금은':yy(Y)+jo(yy(Y),'은','는')+'')+' 삼재가 아닐세.</b> '+(S.prevEnd?'지난 삼재는 <b>'+S.prevEnd+'년</b>에 이미 끝났네.':''):
-        startQ&&S.next?'🌀 <b>다음 삼재는 '+yy(S.next)+'에 들어오네.</b> '+S.next+'~'+(S.next+2)+'년 세 해일세.':'🌀 <b>'+yy(Y)+jo(yy(Y),'은','는')+' 삼재가 아닐세.</b> 마음 놓고 계획한 일을 펼쳐도 되네.';
-      if(S.next)more.push('📆 '+S.ani+'띠는 <b>'+S.anis.join('·')+'띠 해</b>에 삼재가 드네. 다음은 <b>'+S.next+'년</b> 들삼재 → <b>'+(S.next+1)+'년</b> 눌삼재 → <b>'+(S.next+2)+'년</b> 날삼재'+(S.next>now?' · 앞으로 <b>'+(S.next-now)+'년</b> 뒤':'')+'.');
+        startQ&&S.next?(S.next<=now+5?'🌀 <b>다음 삼재는 '+yy(S.next)+'에 들어오네.</b> '+S.next+'~'+(S.next+2)+'년 세 해일세.':'🌀 <b>앞으로 5년 안에는 삼재가 없네.</b> 마음 놓고 지내게.'):'🌀 <b>'+yy(Y)+jo(yy(Y),'은','는')+' 삼재가 아닐세.</b> 마음 놓고 계획한 일을 펼쳐도 되네.';
+      if(S.next&&S.next<=now+5)more.push('📆 '+S.ani+'띠는 <b>'+S.anis.join('·')+'띠 해</b>에 삼재가 드네. 다음은 <b>'+S.next+'년</b> 들삼재 → <b>'+(S.next+1)+'년</b> 눌삼재 → <b>'+(S.next+2)+'년</b> 날삼재'+(S.next>now?' · 앞으로 <b>'+(S.next-now)+'년</b> 뒤':'')+'.');
     }
     return '<p class="dkOpen">'+(endQ?'삼재 끝나는 때를 묻는구먼. 어디 보자…':startQ?'삼재 드는 때 말이구먼.':'삼재라… 띠부터 짚어 보세.')+'</p><p class="ansV">'+v+'</p>'+more.map(x=>'<p>'+x+'</p>').join('')+
       '<p class="hanSu">💡 <b>도깨비의 한 수</b> '+(S.k>=0?'삼재는 "무조건 나쁜 해"가 아니라 "한 번 더 확인하는 해"일세. 계약서는 두 번 읽고, 운전은 천천히 하게.':'삼재 걱정은 내려놓고, 하고 싶던 일을 이때 해 두게.')+'</p>';}
   function talk(t,D,gi,K){
     const kind=qkind(lastQ),act=ACT[t],sp=D.special==='caution'||D.special==='samjae',emo=EMO.test(lastQ||'');
-    let flowP='';if(emo&&t!=='gen'&&base){try{const x=Haeseok.interpret(base,base.input.sex,ageNow(base)),age=ageNow(base),cr=x.curRun,nx=x.runs.find(u=>u.from>age&&u.g>=1),gm=monthsFor('gen').best;
+    let flowP='';if(emo&&t!=='gen'&&base){try{const x=Haeseok.interpret(base,base.input.sex,ageNow(base)),age=ageNow(base),cr=x.curRun,nx=x.runs.find(u=>u.from>age&&u.from<=age+5&&u.g>=1),gm=monthsFor('gen').best;
       flowP='<p>먼저 지친 흐름 얘기부터 하세. '+(cr&&cr.g<=-1?'지금은 <b>'+PLQ[cr.k]+'</b> 쪽 짐이 무거운 때라 지치는 게 당연하네. ':'크게 나쁜 흐름은 아니니 너무 걱정 말게. ')+(gm?'올해 안에선 <b>'+gm.lab+'</b>부터 숨통이 트이고, ':'')+(nx?'큰 흐름은 <b>'+nx.from+'세</b>부터 확 바뀌네.':'조금씩 나아지는 흐름일세.')+' 그다음 물은 일을 보세.</p>';}catch(e){}}
     seed=hsh((lastQ||'')+t);
     if(D.special==='samjae'&&K.sam)return samTalk(K,gi);
@@ -2169,7 +2170,7 @@ const TART={exam:[['seodang','chaek'],['gamchal']],jobget:[['daejang','hojak'],[
   const HONGY={甲:'午',乙:'申',丙:'寅',丁:'未',戊:'辰',己:'辰',庚:'戌',辛:'酉',壬:'子',癸:'申'};
   function peach(r){const yb=r.pillars[0][1],db=r.pillars[2][1],dg=r.pillars[2][0];const T=[...new Set([TAOH[yb],TAOH[db]])],H=HONGY[dg];
     const natal=r.pillars.reduce((n,p)=>n+(T.includes(p[1])?1:0)+(p[1]===H?1:0),0);const N0=new Date(),Y0=N0.getFullYear()+(N0.getMonth()>=9?1:0),years=[];
-    for(let Y=Y0;Y<Y0+10;Y++){const b=yearGZ(Y)[1],tags=[];if(T.includes(b))tags.push('도화');if(b===H)tags.push('홍염');years.push({Y,age:Y-r.input.y+1,b,tags});}
+    for(let Y=Y0;Y<Y0+5;Y++){const b=yearGZ(Y)[1],tags=[];if(T.includes(b))tags.push('도화');if(b===H)tags.push('홍염');years.push({Y,age:Y-r.input.y+1,b,tags});}
     return {T,H,natal,years};}
   const TAGW={도화:'🌸 인기 오르는 해',홍염:'💋 끌림 강한 해'};
   const wrapQA=(q,body)=>'<div class="bub me">'+q+'</div><div class="bub dk pk"><span class="av"></span><div>'+body+'</div></div>';
@@ -2183,7 +2184,7 @@ const TART={exam:[['seodang','chaek'],['gamchal']],jobget:[['daejang','hojak'],[
     h+='<p>🔍 <b>왜냐면</b> '+b0.Y+'년엔 '+why(b0)+'</p>';
     if(b0.Y<=new Date().getFullYear()+1){try{const m=monthsFor('marry').best;if(m)h+='<p>📅 날로 치면 <b>'+m.lab+'</b>이 좋네.</p>';}catch(e){}}
     h+='<p>'+(wed?(P.natal>=2?'🌸 타고나길 밖에서 인기가 많으니, 배우자에게 먼저 마음을 표현하면 집안이 더 화목하네.':'🌸 바깥 유혹은 적은 사주라, 집안에 정을 쏟을수록 복이 붙네.'):P.natal>=2?'🌸 타고나기를 <b>이성 인기가 많은 사람</b>일세. 사람이 많이 오니 고르는 눈이 중요하네.':P.natal===1?'🌸 때가 오면 인연이 자연스럽게 닿네.':'🌸 저절로 오기보다 <b>소개·모임 같은 다리</b>로 인연이 오네. 그해엔 사람 모이는 자리에 꼭 나가게.')+'</p>';
-    h+='<p class="pyH">앞으로 10년 · 🌸 인기 오르는 해 💋 끌림 강한 해</p>'+yrChips(P.years,best.map(x=>x.Y));
+    h+='<p class="pyH">앞으로 5년 · 🌸 인기 오르는 해 💋 끌림 강한 해</p>'+yrChips(P.years,best.map(x=>x.Y));
     h+='<p class="hanSu">💡 <b>도깨비의 한 수</b> '+(wed?'그해엔 둘만의 여행이나 기념일을 꼭 챙기게.':b0.Y+'년엔 소개 자리를 거절하지 말게. 그해 만난 사람을 눈여겨보게.')+'</p>';
     return softTone(wrapQA('나는 언제 결혼해?',h));}catch(e){console.error(e);return '<p class="note">지금은 풀 수 없네.</p>';}};
   // 상대 사주: 궁합에 넣은 상대를 같이 씀(localStorage hongmyeongguk.partner)
@@ -2203,9 +2204,9 @@ const TART={exam:[['seodang','chaek'],['gamchal']],jobget:[['daejang','hojak'],[
     let h='<p class="dkOpen">'+escH(nm)+jo(nm,'이','가')+' 한눈팔기 쉬운 때라… 어디 보자.</p>';
     if(R.length){const r0=R[0];h+='<p class="ansV">💔 <b>'+r0.Y+'년('+r0.age+'세)</b>에 유혹이 제일 많아지네.'+(R[1]?' 그다음은 <b>'+R[1].Y+'년</b>일세.':'')+'</p>';
       h+='<p>🔍 <b>왜냐면</b> 그해엔 '+r0.tags.map(t=>t==='도화'?'이성이 먼저 다가오고':'남모르는 끌림이 생기기 쉽고').join(', ')+' 바깥 모임이 늘기 쉽네.</p>';}
-    else h+='<p class="ansV">💚 <b>앞으로 10년은 도화·홍염이 크게 들지 않네.</b> 한눈팔 기운은 약한 편일세.</p>';
+    else h+='<p class="ansV">💚 <b>앞으로 5년은 도화·홍염이 크게 들지 않네.</b> 한눈팔 기운은 약한 편일세.</p>';
     h+='<p>'+(P.natal>=2?'🌸 '+escH(nm)+jo(nm,'은','는')+' 타고나길 <b>이성 인기가 많은 사람</b>일세. 평소 다정한 말 한마디가 제일 큰 단속일세.':'🌸 '+escH(nm)+jo(nm,'은','는')+' 본디 <b>한 사람만 보는 쪽</b>에 가깝네.')+'</p>';
-    h+='<p class="pyH">'+escH(nm)+' · 앞으로 10년 🌸 인기 오르는 해 💋 끌림 강한 해</p>'+yrChips(P.years,R.slice(0,2).map(x=>x.Y));
+    h+='<p class="pyH">'+escH(nm)+' · 앞으로 5년 🌸 인기 오르는 해 💋 끌림 강한 해</p>'+yrChips(P.years,R.slice(0,2).map(x=>x.Y));
     h+='<p class="note">※ 바람을 핀다는 뜻이 아니라, 이성 유혹과 바깥 모임이 많아지는 때라는 뜻일세. 의심보다 둘만의 시간을 늘리는 게 제일 좋은 처방일세.</p>';
     h+='<p class="hanSu">💡 <b>도깨비의 한 수</b> '+(R.length?R[0].Y+'년엔 함께하는 취미나 여행을 하나 만들게. 늦은 술자리가 잦아지면 그때가 신호일세.':'지금처럼 서로 챙기면 되네. 기념일만 잊지 말게.')+'</p><button type="button" class="pfEdit">상대 바꾸기</button>';
     return softTone(wrapQA(q,h));}catch(e){console.error(e);return '<p class="note">지금은 풀 수 없네.</p>';}};
@@ -2568,7 +2569,7 @@ const TART={exam:[['seodang','chaek'],['gamchal']],jobget:[['daejang','hojak'],[
       if(cr){if(cr.g>=1.5)L.push('요즘 <b>'+cr.theme+'</b> 쪽으로 기운이 차오르는 때라, 해 보고 싶은 게 많을 걸세. 이럴 땐 망설이지 말고 한 발 내디뎌 보게.');
         else if(cr.g>=0.5)L.push('요즘은 <b>'+cr.theme+'</b> 쪽으로 슬슬 바람이 부는 때일세. 차근차근 가면 손에 쥐는 게 있을 걸세.');
         else if(cr.g>-1)L.push('요즘은 <b>'+cr.theme+'</b> 쪽 일이 마음을 차지하는 때일세. 크게 좋지도 나쁘지도 않으니, 너무 애태우지 말고 차근차근 가게.');
-        else{const nx=x.runs.find(u=>u.from>age&&u.g>=1);L.push('요즘 많이 지쳤지? 지금은 <b>'+cr.theme+'</b> 쪽 일로 짐이 무거운 때라네. 몸을 낮추고 조금만 버티게.'+(nx?' 이 고비만 넘기면 <b>'+nx.from+'세</b>부터 숨통이 트일 걸세.':''));}}}catch(e){}
+        else{const nx=x.runs.find(u=>u.from>age&&u.from<=age+5&&u.g>=1);L.push('요즘 많이 지쳤지? 지금은 <b>'+cr.theme+'</b> 쪽 일로 짐이 무거운 때라네. 몸을 낮추고 조금만 버티게.'+(nx?' 이 고비만 넘기면 <b>'+nx.from+'세</b>부터 숨통이 트일 걸세.':''));}}}catch(e){}
     L.push('무엇이 궁금한가? 돈 얘기든 사람 얘기든, 편하게 털어놓게.');
     return nameize('<div class="bub dk"><span class="av"></span><div>'+L.map((t,i)=>'<p'+(i===0?' class="dkOpen"':'')+'>'+t+'</p>').join('')+'<div class="dkQuick">'+QUICK.map(([k,l])=>'<button type="button" data-qk="'+k+'">'+l+'</button>').join('')+'</div></div></div>');}
 
@@ -2595,7 +2596,7 @@ const TART={exam:[['seodang','chaek'],['gamchal']],jobget:[['daejang','hojak'],[
       else special+='<p><b>'+Y+'년은 삼재가 아니에요.</b></p>';
       let ns=null;for(let yy=Y0now();yy<Y0now()+13;yy++){const kk=samjaeOf(yb,yy);if(kk===0){ns=yy;break;}}
       if(k>=0)special+='<p>이번 삼재: <b>'+(Y-k)+'~'+(Y-k+2)+'년</b> ('+(Y-k)+' 들삼재 · '+(Y-k+1)+' 눌삼재 · '+(Y-k+2)+' 날삼재)</p>';
-      if(ns)special+='<p>다음 삼재: <b>'+ns+'~'+(ns+2)+'년</b> ('+ns+' 들삼재 · '+(ns+1)+' 눌삼재 · '+(ns+2)+' 날삼재)</p>';
+      if(ns&&ns<=Y0now()+5)special+='<p>다음 삼재: <b>'+ns+'~'+(ns+2)+'년</b> ('+ns+' 들삼재 · '+(ns+1)+' 눌삼재 · '+(ns+2)+' 날삼재)</p>';
     }
     if(D.special==='caution'){
       const risks=[];const dk=p=>DK[rs.door[p]]||'';const bad=d=>['傷門','驚門','死門','杜門'].includes(d);const badg=g=>['絶命','禍害','絶體'].includes(g);
@@ -2635,7 +2636,7 @@ const TART={exam:[['seodang','chaek'],['gamchal']],jobget:[['daejang','hojak'],[
       h+='<h4>🌱 타고난 '+TNx+' 운</h4><p>타고난 '+TNx+' 운은 <b>'+GW[ng]+'</b>일세. '+['타고나기를 이 일에 도와주는 기운이 있어서, 애쓴 만큼 결과가 잘 나오는 사람일세.','타고나기를 이 일에 힘이 받쳐 주는 편이라, 하는 만큼 따라오네.','타고난 힘은 보통이라, 그해 운과 준비가 결과를 정하네.','타고난 힘은 약한 편이라, 서두르지 말고 좋은 때를 골라 움직이면 되네.'][ng]+
         (nh?(nh.layer==='겉'?' 남 눈에도 잘 보이는 운이라 기회가 먼저 찾아오는 편일세.':' 겉으로 드러나기보다 속으로 쌓이는 운이라, 시간이 지날수록 빛나네.'):'')+(nh&&r.kong.has(nh.p)?' 다만 기대보다 작게 올 수 있으니 욕심은 조금 덜게.':'')+'</p>';
       if(nh){const p=nh.p,[e0,e1]=r.ageE[p],[h0,h1]=r.ageH[p];const rg=(a,c)=>a===c?a+'세':a+'~'+c+'세';
-        const fr=[[e0,e1],[h0,h1]].filter(([a,c])=>c>=age&&a<=age+15).map(([a,c])=>'<b>'+rg(Math.max(a,age),c)+'</b>');
+        const fr=[[e0,e1],[h0,h1]].filter(([a,c])=>c>=age&&a<=age+5).map(([a,c])=>'<b>'+rg(Math.max(a,age),c)+'</b>');
         if(fr.length)h+='<p>이 운이 특히 힘을 받는 나이: '+fr.join(', ')+((age>=e0&&age<=e1)||(age>=h0&&age<=h1)?' — <b>바로 지금일세.</b>':'')+'</p>';}
       const yg=grade(ys);
       h+='<h4>📅 '+Y+'년 '+TNx+' 운</h4><p>'+(yg===gi?Y+'년 '+TNx+' 운은':Y+'년 흐름만 떼어 보면')+' <b>'+GW[yg]+'</b>일세. '+['막혔던 일이 술술 풀리는 해일세.','하는 만큼 결과가 따라오는 해일세.','크게 막히지도 트이지도 않는 해일세.','한 박자 쉬어 가며 준비하는 해일세.'][yg]+'</p>';
@@ -2643,9 +2644,9 @@ const TART={exam:[['seodang','chaek'],['gamchal']],jobget:[['daejang','hojak'],[
     }
     if(D.special==='years'){
       const Y0=new Date().getFullYear();const ys2=[];
-      for(let yy=Y0;yy<Y0+10;yy++){try{const rsx=sinsu(yearGZ(yy));const yix=Haeseok.yearly(rsx,r.input.sex,yy-r.input.y+1);let sc=chartScore(rsx,t).s;if(yix.out.hangPal&&lq.includes(rsx.lqH[yix.out.hangPal]))sc+=0.6;ys2.push([yy,sc,yearGZ(yy)]);}catch(e){}}
-      const best=ys2.slice().sort((a,b2)=>b2[1]-a[1]).slice(0,3).sort((a,b2)=>a[0]-b2[0]);K.best=best.map(x=>x[0]);const worst=ys2.slice().sort((a,b2)=>a[1]-b2[1]).slice(0,2).sort((a,b2)=>a[0]-b2[0]);
-      h+='<h4>💒 앞으로 10년 중 좋은 해</h4><p>'+best.map(([yy,sc,gz])=>'<b>'+yy+'년('+gz+'년, '+(yy-r.input.y+1)+'세)</b>').join(', ')+'</p>';
+      for(let yy=Y0;yy<Y0+5;yy++){try{const rsx=sinsu(yearGZ(yy));const yix=Haeseok.yearly(rsx,r.input.sex,yy-r.input.y+1);let sc=chartScore(rsx,t).s;if(yix.out.hangPal&&lq.includes(rsx.lqH[yix.out.hangPal]))sc+=0.6;ys2.push([yy,sc,yearGZ(yy)]);}catch(e){}}
+      const best=ys2.slice().sort((a,b2)=>b2[1]-a[1]).slice(0,2).sort((a,b2)=>a[0]-b2[0]);K.best=best.map(x=>x[0]);const worst=ys2.slice().sort((a,b2)=>a[1]-b2[1]).slice(0,1).sort((a,b2)=>a[0]-b2[0]);
+      h+='<h4>💒 앞으로 5년 중 좋은 해</h4><p>'+best.map(([yy,sc,gz])=>'<b>'+yy+'년('+gz+'년, '+(yy-r.input.y+1)+'세)</b>').join(', ')+'</p>';
       h+='<p>이 해에는 배우자의 자리와 가정의 문서가 함께 힘을 받아요. 결혼이나 약혼, 상견례 같은 큰일을 이때로 잡아 보세요.</p>';
       h+='<p class="note">조금 천천히 가도 좋은 해: '+worst.map(([yy])=>yy+'년').join(', ')+'</p>';
     }

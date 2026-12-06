@@ -149,8 +149,9 @@
     }
     runs.sort((a, b) => a.from - b.from);
     const curRun = runs.find(x => age >= x.from && age <= x.to);
-    const ageTxt = u => { const f = Math.max(u.from, age || 0); return f + (u.to > f ? '~' + u.to : '') + '세'; }; // 지난 나이는 빼고 지금 나이부터
-    const pickRun = (ks, min, lo, hi) => runs.filter(u => ks.includes(u.k) && u.g >= min && u.to >= Math.max(lo || 20, age) && u.from <= Math.max(hi || 75, age + 10)).sort((a, b) => b.g - a.g || a.from - b.from)[0]; // 지난 나이는 고르지 않아요
+    const HZ = (age || 0) + 5; // 앞날은 지금 나이부터 5년 안만 말함(사용자 요청)
+    const ageTxt = u => { const f = Math.max(u.from, age || 0), t = Math.min(u.to, HZ); return f + (t > f ? '~' + t : '') + '세'; }; // 지난 나이는 빼고 지금 나이부터
+    const pickRun = (ks, min, lo, hi) => runs.filter(u => ks.includes(u.k) && u.g >= min && u.to >= Math.max(lo || 20, age) && u.from <= Math.min(hi || 75, HZ) && u.from <= HZ).sort((a, b) => b.g - a.g || a.from - b.from)[0]; // 지난 나이는 고르지 않아요
     const clamp = v => Math.max(1, Math.min(5, Math.round(v)));
     const S = {}, HL = {}, SC = {};
 
@@ -360,7 +361,7 @@
     // ── 단정형 핵심 요약(SH): 섹션마다 2~3줄, 먼저 보여 줘요. 자세한 근거는 S에 그대로 ──
     const SH = {}, A = u => '<b>' + ageTxt(u) + '</b>';
     // 앞으로 올 시기를 먼저(지난 시기는 쓰지 않아요)
-    const HI = Math.max(age, 20) + 12, fut = (ks, min, hi) => runs.filter(u => ks.includes(u.k) && u.g >= min && u.to >= Math.max(age, 20) && u.from <= Math.min(hi || HI, HI)).sort((a, b) => b.g - a.g || a.from - b.from)[0] || null;
+    const HI = HZ, fut = (ks, min, hi) => runs.filter(u => ks.includes(u.k) && u.g >= min && u.to >= Math.max(age, 20) && u.from <= Math.min(hi || HI, HI)).sort((a, b) => b.g - a.g || a.from - b.from)[0] || null;
     const futBad = ks => runs.filter(u => ks.includes(u.k) && u.g <= 0 && u.to >= Math.max(age, 20) && u.from <= HI).sort((a, b) => a.g - b.g || a.from - b.from)[0] || null;
     const ALLK = ['父', '兄', '孫', '財', '官', '鬼'];
     const fBest = fut(ALLK, -9), fWorst = futBad(ALLK);
@@ -402,7 +403,7 @@
       const SWS = { '🛫': '먼 곳으로 나갈 일', '🚗': '이사·이동', '🌸': '이성 인기', '⚡': '말다툼·사고', '🌀': '손해·창피당할 일', '🙏': '귀한 사람의 도움', '💋': '남모르는 연애' };
       SH.luck = ['지금 ' + age + '세는 ' + PLQ[curRun.k] + ' 쪽 운이 들어온 때예요. ' + (gv >= 2 ? '치고 나가세요.' : gv >= 1 ? '차곡차곡 쌓으세요.' : gv <= -1 ? '몸을 낮추고 버티세요.' : '기회를 골라 잡으세요.')];
       const sws = sw.filter(x => age < 55 || !/🌸|💋/.test(x[0])).slice(0, 2).map(x => SWS[x[0]]).filter(Boolean); if (sws.length) SH.luck.push('이 시기엔 ' + sws.join(', ') + '도 따라와요.');
-      const nx = runs.find(x => x.from > age); if (nx) SH.luck.push('다음은 ' + nx.from + '세부터 ' + PLQ[nx.k] + ' 쪽 운이에요. ' + (nx.g >= 1 ? '좋아져요.' : nx.g <= -1 ? '미리 대비하세요.' : '흐름이 바뀌어요.')); }
+      const nx = runs.find(x => x.from > age && x.from <= HZ); if (nx) SH.luck.push('다음은 ' + nx.from + '세부터 ' + PLQ[nx.k] + ' 쪽 운이에요. ' + (nx.g >= 1 ? '좋아져요.' : nx.g <= -1 ? '미리 대비하세요.' : '흐름이 바뀌어요.')); }
     SH.lucky = ['나를 살리는 기운은 ' + { 水: '물', 火: '불', 木: '나무', 金: '쇠', 土: '흙' }[yongE] + ' 기운이에요. 중요한 날엔 ' + eul(L0.c[0]) + ' 몸에 지니고 ' + pDir + '을 향해 앉으세요.'];
     return { strong, strongKo, score: Math.round(score * 10) / 10, wang: { geo, seung, susaeng }, yong, cnt, where, S, HL, SC, SH, runs, curRun, seE, mType };
   }
