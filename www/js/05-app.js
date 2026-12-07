@@ -2814,7 +2814,7 @@ const ttak=(()=>{let ac=null;const A=()=>{try{ac=ac||new (window.AudioContext||w
     ov.querySelector('.tkBtn').addEventListener('click',()=>{if(n>=3)return;n++;hit();const b=ov.querySelector('.tkBtn');b.classList.remove('swing');void b.offsetWidth;b.classList.add('swing');
       ov.querySelectorAll('.tkDots i').forEach((d,i)=>d.classList.toggle('on',i<n));
       for(let k=0;k<6;k++){const c=document.createElement('span');c.className='tkCoin';c.textContent=['🪙','✨','💰'][k%3];c.style.setProperty('--dx',(Math.random()*240-120)+'px');c.style.setProperty('--dy',(-80-Math.random()*160)+'px');ov.querySelector('.tkIn').appendChild(c);setTimeout(()=>c.remove(),900);}
-      ov.querySelector('.tkSay').textContent=['금 나와라 뚝딱!','은 나와라 뚝딱!','복 나와라 뚝딱!'][n-1];try{ttak.fountain?ttak.fountain(ov.querySelector('.tkBtn'),n===3?26:16):ttak.money&&ttak.money();}catch(_){}
+      ov.querySelector('.tkSay').textContent=['금 나와라 뚝딱!','은 나와라 뚝딱!','복 나와라 뚝딱!'][n-1];try{ttak.fountain?ttak.fountain(ov.querySelector('.tkBtn'),n===3?16:10):ttak.money&&ttak.money();}catch(_){}
       if(n===3){setTimeout(()=>{chime();ov.querySelector('.tkH').innerHTML='🧧 <b>복주머니가 열렸네!</b>';ov.classList.add('done');},250);setTimeout(close,1300);}});
     ov.querySelector('.tkSkip').addEventListener('click',close);}
   function close(){if(!ov)return;const o=ov;ov=null;o.classList.remove('on');setTimeout(()=>o.remove(),300);window.scrollTo({top:0,behavior:'smooth'});}
@@ -2823,17 +2823,17 @@ const ttak=(()=>{let ac=null;const A=()=>{try{ac=ac||new (window.AudioContext||w
   return {hit,chime,open,pop,close};})();
 // ── 작은 뚝딱: 버튼으로 뭔가를 할 때마다 도깨비 벽돌을 방망이로 두 번 뚝딱 → 다음 화면 ──
 // 5만원권(그림)이 펑 튀어나옴
-ttak.money=()=>{const N=14;for(let k=0;k<N;k++){const c=document.createElement('span');c.className='tmBill';
-    c.innerHTML='<b class="n1">50000</b><i class="pt"></i><u class="hol"></u><em>한국은행</em><s>오만원</s><b class="n2">50000</b>';
+ttak.money=()=>{const N=14;for(let k=0;k<N;k++){const c=document.createElement('span');c.className='tmBill tmGold';
+    c.innerHTML='<i>金</i>';
     const an=(k/N)*Math.PI*2+Math.random()*0.4,dd=130+Math.random()*150,dx=Math.cos(an)*dd,up=Math.sin(an)*dd-60;
     c.style.setProperty('--dx',dx+'px');c.style.setProperty('--up',up+'px');c.style.setProperty('--r',(Math.random()*720-360)+'deg');c.style.setProperty('--r0',(Math.random()*40-20)+'deg');
-    c.style.animationDelay=(Math.random()*90)+'ms';c.style.animationDuration=(1.3+Math.random()*.5)+'s';document.body.appendChild(c);setTimeout(()=>c.remove(),2400);}};
-// 세 번 두드리는 화면: 5만원권이 방망이 자리에서 분수처럼 줄줄이 솟았다가 부드럽게 떨어짐
+    c.style.animationDelay=(Math.random()*60)+'ms';c.style.animationDuration=(0.7+Math.random()*.2)+'s';document.body.appendChild(c);setTimeout(()=>c.remove(),1100);}};
+// 세 번 두드리는 화면: 금덩이가 방망이 자리에서 빠르게 솟았다가 금방 사라짐
 ttak.fountain=(el,N)=>{const r=el?el.getBoundingClientRect():null,H=innerHeight,W=innerWidth;
   const x=r?r.left+r.width/2:W/2,y=r?r.top+r.height*0.3:H*0.44;N=N||16;
   for(let k=0;k<N;k++){const w=document.createElement('span');w.className='tfW';
-    w.innerHTML='<span class="tmBill"><b class="n1">50000</b><i class="pt"></i><u class="hol"></u><em>한국은행</em><s>오만원</s><b class="n2">50000</b></span>';
-    const d=1.7+Math.random()*0.6,dl=k*55+Math.random()*40,side=(k%2?1:-1)*(0.25+Math.random()*0.75);
+    w.innerHTML='<span class="tmBill tmGold"><i>金</i></span>';
+    const d=0.85+Math.random()*0.3,dl=k*22+Math.random()*20,side=(k%2?1:-1)*(0.25+Math.random()*0.75);
     w.style.cssText='left:'+x+'px;top:'+y+'px;--d:'+d+'s;--dx:'+(side*Math.min(230,W*0.55))+'px;--up:'+(-(H*0.17+Math.random()*H*0.12))+'px;--fall:'+(H-y+120)+'px;--r0:'+(Math.random()*30-15)+'deg;--r:'+(Math.random()*240-120)+'deg;--fl:'+(Math.random()<.5?-1:1)*(35+Math.random()*30)+'deg;animation-delay:'+dl+'ms';
     w.firstChild.style.animationDelay=dl+'ms';document.body.appendChild(w);setTimeout(()=>w.remove(),dl+d*1000+150);}};
 ttak.mini=function(cb,say,auto){if(window.__noTtak){cb&&cb();return;}const BG=document.querySelector('#ttakMini');if(BG)BG.remove();

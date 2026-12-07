@@ -345,3 +345,15 @@ body.jiOpen{overflow:hidden}body.jiOpen #homeBtn,body.jiOpen .bnav{display:none!
 .payT{font-size:19px;margin:0 0 12px}.payBox button{display:block;width:100%;margin:8px 0;padding:13px;font-size:17px;font-weight:800;border-radius:14px;border:0}
 .payCard{background:#e8e3f5;color:#5a4a8a}.payCoin{background:linear-gradient(135deg,#ffe08a,#f6b73c);color:#6a3a05}.payBox button[disabled]{opacity:.55}
 .payBox small{display:block;font-size:13px;font-weight:600}.payN{font-size:13px;color:#8a6a40;margin:6px 0}.payX{background:none!important;color:#999;font-size:15px!important}
+/* 뚝딱 하면 금덩이(금괴)가 빠르게 튀었다 사라짐 */
+.tmBill.tmGold{width:66px;height:36px;margin:-18px 0 0 -33px;border:0;border-radius:0;overflow:visible;
+  clip-path:polygon(16% 0,84% 0,100% 100%,0 100%);
+  background:linear-gradient(160deg,#fff6c4 0%,#f7d24a 22%,#e0a816 50%,#b97c06 78%,#f5cf55 100%);
+  box-shadow:none;filter:drop-shadow(0 3px 4px rgba(90,50,0,.45));display:flex;align-items:center;justify-content:center}
+.tmBill.tmGold i{font-style:normal;font:900 17px/1 "Noto Serif KR",serif;color:#8a5a00;text-shadow:0 1px 0 #fff2a8}
+.tmBill.tmGold::after{content:"";position:absolute;left:22%;top:12%;width:40%;height:18%;background:rgba(255,255,255,.55);border-radius:3px;filter:blur(1px)}
+@keyframes tmPop{0%{transform:translate(0,0) rotate(var(--r0)) scale(.2);opacity:0}
+  10%{opacity:1;transform:translate(calc(var(--dx)*.5),calc(var(--up)*.5)) rotate(var(--r0)) scale(1.25)}
+  45%{opacity:1;transform:translate(var(--dx),var(--up)) rotate(calc(var(--r)*.3)) scale(1)}
+  100%{transform:translate(calc(var(--dx)*1.15),calc(var(--up) + 120px)) rotate(var(--r)) scale(.8);opacity:0}}
+@keyframes tfO{0%{opacity:0}6%{opacity:1}60%{opacity:1}100%{opacity:0}}
