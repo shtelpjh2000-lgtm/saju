@@ -2823,7 +2823,7 @@ const ttak=(()=>{let ac=null;const A=()=>{try{ac=ac||new (window.AudioContext||w
   return {hit,chime,open,pop,close};})();
 // ── 작은 뚝딱: 버튼으로 뭔가를 할 때마다 도깨비 벽돌을 방망이로 두 번 뚝딱 → 다음 화면 ──
 // 5만원권(그림)이 펑 튀어나옴
-ttak.money=()=>{const N=14;for(let k=0;k<N;k++){const c=document.createElement('span');c.className='tmBill tmGold';
+ttak.money=()=>{const N=14;for(let k=0;k<N;k++){const c=document.createElement('span');c.className='tmBill tmGold g'+(k%3?1:2);
     c.innerHTML='';
     const an=(k/N)*Math.PI*2+Math.random()*0.3,dd=70+Math.random()*50,dx=Math.cos(an)*dd*1.5,up=Math.sin(an)*dd*0.55-30; // 옆으로 길쭉한 타원 모양으로 좁게
     c.style.setProperty('--dx',dx+'px');c.style.setProperty('--up',up+'px');c.style.setProperty('--r',(Math.random()*720-360)+'deg');c.style.setProperty('--r0',(Math.random()*40-20)+'deg');
@@ -2832,7 +2832,7 @@ ttak.money=()=>{const N=14;for(let k=0;k<N;k++){const c=document.createElement('
 ttak.fountain=(el,N)=>{const r=el?el.getBoundingClientRect():null,H=innerHeight,W=innerWidth;
   const x=r?r.left+r.width/2:W/2,y=r?r.top+r.height*0.3:H*0.44;N=N||16;
   for(let k=0;k<N;k++){const w=document.createElement('span');w.className='tfW';
-    w.innerHTML='<span class="tmBill tmGold"></span>';
+    w.innerHTML='<span class="tmBill tmGold g'+(k%3?1:2)+'"></span>';
     const d=0.85+Math.random()*0.3,dl=k*22+Math.random()*20,side=(k%2?1:-1)*(0.25+Math.random()*0.75);
     w.style.cssText='left:'+x+'px;top:'+y+'px;--d:'+d+'s;--dx:'+(side*Math.min(110,W*0.28))+'px;--up:'+(-(H*0.07+Math.random()*H*0.05))+'px;--fall:'+(H-y+120)+'px;--r0:'+(Math.random()*30-15)+'deg;--r:'+(Math.random()*240-120)+'deg;--fl:'+(Math.random()<.5?-1:1)*(35+Math.random()*30)+'deg;animation-delay:'+dl+'ms';
     w.firstChild.style.animationDelay=dl+'ms';document.body.appendChild(w);setTimeout(()=>w.remove(),dl+d*1000+150);}};

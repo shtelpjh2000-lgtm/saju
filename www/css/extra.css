@@ -367,3 +367,8 @@ body.jiOpen{overflow:hidden}body.jiOpen #homeBtn,body.jiOpen .bnav{display:none!
 .tmBill.tmGold{animation-name:tmPop,tgGlow;animation-iteration-count:1,infinite;animation-direction:normal,alternate}
 @keyframes tgShine{from{opacity:.25;transform:translateX(-30%)}to{opacity:1;transform:translateX(40%)}}
 @keyframes tgGlow{from{background-position:0 0}to{background-position:100% 0}}
+/* 금덩이: 진짜 금괴처럼 보이는 그림(www/img/goldbar1·2.png, 앱에서 직접 그린 것) */
+.tmBill.tmGold{clip-path:none;background:url(../img/goldbar1.png) center/contain no-repeat;width:52px;height:33px;margin:-16px 0 0 -26px;filter:drop-shadow(0 3px 4px rgba(80,45,0,.45)) drop-shadow(0 0 5px rgba(255,220,110,.6))}
+.tmBill.tmGold.g2{background-image:url(../img/goldbar2.png);width:38px;height:36px;margin:-18px 0 0 -19px}
+.tmBill.tmGold::after{content:"✦";left:auto;right:4px;top:-6px;width:auto;height:auto;background:none;filter:none;color:#fffbe0;font-size:13px;text-shadow:0 0 6px #fff,0 0 10px #ffd34d;animation:tgTw .35s ease-in-out infinite alternate}
+@keyframes tgTw{from{opacity:.2;transform:scale(.6)}to{opacity:1;transform:scale(1.2)}}
