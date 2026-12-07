@@ -2819,7 +2819,7 @@ const ttak=(()=>{let ac=null;const A=()=>{try{ac=ac||new (window.AudioContext||w
     ov.querySelector('.tkSkip').addEventListener('click',close);}
   function close(){if(!ov)return;const o=ov;ov=null;o.classList.remove('on');setTimeout(()=>o.remove(),300);window.scrollTo({top:0,behavior:'smooth'});}
   $('go').addEventListener('click',()=>setTimeout(()=>{if(!base||$('err').style.display!=='none')return;const I=base.input,k=[I.name,I.y,I.m,I.d,I.h,I.mi,I.sex].join('|');
-    if(k!==lastKey&&!window.__noTtak&&!window.__fromNotif){lastKey=k;open();}},0));
+    if(false&&k!==lastKey&&!window.__noTtak&&!window.__fromNotif){lastKey=k;open();}},0)); // 운 보기 때는 안 띄움(사용자 요청: 앱 처음 열 때만)
   return {hit,chime,open,pop,close};})();
 // ── 작은 뚝딱: 버튼으로 뭔가를 할 때마다 도깨비 벽돌을 방망이로 두 번 뚝딱 → 다음 화면 ──
 // 5만원권(그림)이 펑 튀어나옴
@@ -2847,7 +2847,8 @@ ttak.mini=function(cb,say,auto){if(window.__noTtak){cb&&cb();return;}const BG=do
   if(auto){setTimeout(()=>strike((say||'')+' 뚝딱!'),150);end(1100);return;}
   let done=false;o.addEventListener('click',ev=>{ev.stopPropagation();if(done)return;done=true;strike('<b>'+(say?say+' 뚝딱!':'뚝딱!')+'</b>');end(900);});};
 {const ACT=[['.bokGo','복 나와라'],['.bjPick','부적 나와라'],['.famGo','서열 나와라'],['#ghGo','궁합 나와라'],['#askGo','답 나와라'],['#jmStart','이름 나와라'],['.qaQ','풀이 나와라']];
-  document.addEventListener('click',e=>{if(window.__noTtak)return;for(const [sel,say] of ACT){const b=e.target.closest(sel);if(!b)continue;
+  const MINI_ON=false; // 버튼마다 작은 뚝딱은 끔(사용자 요청: 앱 처음 열 때 세 번 두드리기만)
+  document.addEventListener('click',e=>{if(window.__noTtak||!MINI_ON)return;for(const [sel,say] of ACT){const b=e.target.closest(sel);if(!b)continue;
     if(b.__tt){b.__tt=false;return;}if(sel==='.qaQ'&&b.closest('.qaI.open'))return;if(sel==='#askGo'&&!($('askQ').value||'').trim())return;
     e.preventDefault();e.stopImmediatePropagation();ttak.mini(()=>{b.__tt=true;b.click();},say);return;}},true);}
 // 앱을 처음 열 때: 방망이 세 번 두드리는 화면 → 다 두드리면 첫 화면

@@ -19,7 +19,9 @@ const url = 'file://' + require('path').resolve(__dirname, '../www/index.html');
   if (!(await pg.$('#heroCard .bjWall'))) errs.push('바로 배경화면 버튼 없음'); else { await pg.click('#heroCard .bjWall'); await pg.waitForTimeout(300); if (!/배경화면/.test(await pg.evaluate(() => document.querySelector('#heroCard .bjWallMsg').innerText))) errs.push('배경화면 안내가 안 나옴'); }
   // 방망이 뚝딱 화면: 세 번 두드리면 닫힘
   await pg.evaluate(() => { window.__noTtak = false; document.body.classList.add('formOpen'); }); await pg.fill('#nm', '뚝딱'); await pg.click('#go'); await pg.waitForTimeout(400);
-  if (!(await pg.$('#ttak'))) errs.push('방망이 뚝딱 화면 안 나옴'); else { for (let i = 0; i < 3; i++) { await pg.click('.tkBtn'); await pg.waitForTimeout(200); } await pg.waitForTimeout(1800); if (await pg.$('#ttak')) errs.push('세 번 두드려도 안 닫힘'); }
+  // 운 보기 때는 세 번 두드리기가 안 나와야 함(앱 처음 열 때만) — 열 때 화면은 따로 확인
+  if (await pg.$('#ttak.on')) errs.push('운 보기 때 방망이 화면이 또 나옴');
+  { const p2 = await b.newPage(); await p2.goto('file://' + require('path').resolve(__dirname, '../www/index.html')); await p2.waitForTimeout(800); if (!(await p2.$('#ttak'))) errs.push('앱 열 때 방망이 화면 안 나옴'); else { for (let i = 0; i < 3; i++) { await p2.click('.tkBtn'); await p2.waitForTimeout(200); } await p2.waitForTimeout(1800); if (await p2.$('#ttak')) errs.push('세 번 두드려도 안 닫힘'); } await p2.close(); }
   await pg.evaluate(() => { window.__noTtak = true; });
   // 첫 화면 첫마디는 世宮 팔괘 근거, 지난 일은 行年 근거가 붙어야 함
   { const h = await pg.evaluate(() => document.getElementById('heroCard').innerText); if (/[宮世鬼]|行年|신수국/.test(h)) errs.push('첫 화면에 어려운 용어가 남음'); if (!/있었을 걸세/.test(h)) errs.push('지난 일 맞히기 없음'); }
