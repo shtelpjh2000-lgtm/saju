@@ -2015,7 +2015,7 @@ const TART={exam:[['seodang','chaek'],['gamchal']],jobget:[['daejang','hojak'],[
     const scn=(!sp&&!(emo&&t==='gen'))?(kidQ&&sceneGroup(tb)==='study'?sceneOf(tb,okS,lastQ,'y').replace(/^/,SUBJ[1]+jo(SUBJ[1],'은','는')+' '):kidQ?sceneOf('child',okS,lastQ):sceneOf(tb,okS,lastQ)):'';
     const jf=window.__jobFit&&!chipQ&&!/언제|몇 ?월|시기|때가/.test(lastQ||'')?window.__jobFit(lastQ||''):'',jl=!jf&&/^(career)$/.test(((T[t]&&T[t].base)||t))&&window.__jobLines?window.__jobLines().slice(0,1):[];
     // 이미 치른 시험·면접 '결과' 묻기: 결론·달·이유·한 수를 '결과'로 한 줄기로 맞춤(고를 달이 아니라 발표 달)
-    const resQ=/^(exam|jobget|promo|law)$/.test(tb0)&&/결과|발표|봤는데|쳤는데|치렀|치른|본 시험|봤어|붙었|떨어졌/.test(lastQ||'');
+    const resQ=/^(exam|jobget|promo|law)$/.test(tb0)&&(/결과|발표|봤는데|쳤는데|치렀|치른|본 시험|봤어|붙었|떨어졌|기다리/.test(lastQ||'')||/합격|붙을|붙나|붙어|떨어질/.test(lastQ||'')&&/이번\s*달|이달|곧|며칠|이번\s*주/.test(lastQ||'')&&!/볼|칠|치를|응시|접수/.test(lastQ||'')); // 이미 치고 기다리는 '이번 달 합격'도 결과 물음으로
     if(resQ){const qv=K.qm?K.qm.v:null,mL=K.qm?'<b>'+(K.qm.lun?'음력 ':'')+K.qm.m+'월</b>':'';const ok=gi<=1||(gi===2&&qv!=null&&qv>=0.8),low=gi===3&&!(qv!=null&&qv>=0.8);
       v=ok?'👍 <b>좋은 소식 기대해도 되네.</b> '+(mL?mL+' 발표 때 '+(qv>=0.8?'자네 기운도 받쳐 주는 달이라 반가운 연락이 오기 쉽네.':'조금 조마조마해도 결과는 자네 편일세.'):'해 둔 만큼 결과가 따라오네.'):
         low?'🌱 <b>이번엔 마음을 넉넉히 먹게.</b> '+(mL?mL+' 발표는 기대보다 아쉬울 수 있네. ':'')+'떨어져도 다음 기회가 금방 오니 너무 낙심 말게.':
