@@ -2606,7 +2606,17 @@ const TART={exam:[['seodang','chaek'],['gamchal']],jobget:[['daejang','hojak'],[
       앞으로5년:runs,['올해('+Y0+')']:yr(Y0),['내년('+(Y0+1)+')']:yr(Y0+1),
       이번질문:{주제:D.n,연도:K.Y,판정:G[gi],좋은달:K.bestC||'',쉬어갈달:(K.badC||[])[0]||'',좋은날:(K.bestDays||[]).slice(0,2).map(lab),좋은방향:K.dir||[],피할방향:K.badDir||[],짚은달:K.qm?{달:K.qm.m+'월',기운:K.qm.v>=0.8?'좋음':K.qm.v<=-0.4?'약함':'보통'}:null,삼재:K.sam?{지금삼재:K.sam.k>=0,끝나는해:K.sam.end,다음삼재:K.sam.next&&K.sam.next<=Y0+5?K.sam.next:null}:null},
       행운:m?{색:m.color,방향:m.dir,모자란기운:m.need&&m.need[0]==='火'?'따뜻함':'시원함'}:{}};}
-  const AI=(()=>{const KEYK='hongmyeongguk.aikey',ONK='hongmyeongguk.aion',PROXY=''; // PROXY: 나중에 서버(server/worker.js)를 올리면 그 주소를 넣고, 열쇠 없이 씀
+  const AI=(()=>{const KEYK='hongmyeongguk.aikey',ONK='hongmyeongguk.aion',PROXY='';
+    // 하루 무료 2번, 그다음은 질문 1번에 엽전 5닢(오늘의 방망이로 모은 엽전)
+    const FREE=2,COST=5,USEK='hongmyeongguk.aiuse',BOKK='hongmyeongguk.bok',today=()=>new Date().toDateString();
+    const useGet=()=>{try{const u=JSON.parse(localStorage.getItem(USEK)||'{}');return u.d===today()?u.n||0:0;}catch(e){return 0;}};
+    const bokGet=()=>{try{return JSON.parse(localStorage.getItem(BOKK)||'{}')||{};}catch(e){return {};}};
+    const freeLeft=()=>Math.max(0,FREE-useGet()),coins=()=>bokGet().coins||0;
+    const canAsk=()=>freeLeft()>0||coins()>=COST;
+    const charge=()=>{if(freeLeft()>0){try{localStorage.setItem(USEK,JSON.stringify({d:today(),n:useGet()+1}));}catch(e){}return 'free';}
+      const st=bokGet();st.coins=Math.max(0,(st.coins||0)-COST);try{localStorage.setItem(BOKK,JSON.stringify(st));}catch(e){}
+      document.querySelectorAll('.bokHow .bhNow b').forEach((b,i)=>{if(i===0)b.textContent=st.coins+'닢';});return 'coin';};
+    const usageTxt=()=>freeLeft()>0?'오늘 무료 '+freeLeft()+'번 남았어요 · 그다음은 질문 1번에 엽전 '+COST+'닢':'오늘 무료는 다 썼어요 · 질문 1번에 엽전 '+COST+'닢 (내 엽전 '+coins()+'닢)'; // PROXY: 나중에 서버(server/worker.js)를 올리면 그 주소를 넣고, 열쇠 없이 씀
     const get=k=>{try{return localStorage.getItem(k)||'';}catch(e){return '';}};let hist=[],libP=null;
     const SYS=['너는 한국 전통 도깨비 "방망이 도깨비"다. 홍연기문(기문둔갑) 사주 앱에서 사용자의 질문에 답한다.',
       '말투: 친근한 하게체("~일세", "~하게", "~네"). 사용자를 이름으로 부르되 "자네"도 쓸 수 있다.',
@@ -2623,6 +2633,7 @@ const TART={exam:[['seodang','chaek'],['gamchal']],jobget:[['daejang','hojak'],[
     const esc=x=>String(x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
     const toHtml=txt=>esc(txt).split(/\n+/).map(l=>l.trim()).filter(Boolean).map((l,i)=>{l=l.replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');return /^💡/.test(l)?'<p class="hanSu">'+l.replace(/^💡\s*/,'💡 <b>도깨비의 한 수</b> ')+'</p>':/^🎬/.test(l)?'<p class="scene">'+l+'</p>':'<p'+(i===0?' class="ansV"':'')+'>'+l+'</p>';}).join('');
     async function ask(q,facts,elId,done){const box=()=>document.getElementById(elId);let txt='';
+      if(!canAsk()){const b=box();if(b){b.innerHTML='<p class="aiErr">🪙 오늘 무료 질문 '+FREE+'번을 다 썼고, 엽전이 '+(COST-coins())+'닢 모자라네. 오늘의 방망이로 엽전을 모으거나 내일 다시 오게(무료 '+FREE+'번이 다시 생기네). 아래 <b>예전 방식 답</b>을 펼쳐 보게.</p>';const old=b.parentNode.querySelector('.aiOld');if(old)old.open=true;}return;}
       const msgs=hist.slice(-6).concat([{role:'user',content:'[계산 결과]\n'+JSON.stringify(facts)+'\n\n[질문]\n'+q}]);
       try{let finalTxt='';
         if(PROXY){const res=await fetch(PROXY,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({system:SYS,messages:msgs})});if(!res.ok)throw new Error('proxy '+res.status);finalTxt=(await res.json()).text||'';}
@@ -2632,7 +2643,7 @@ const TART={exam:[['seodang','chaek'],['gamchal']],jobget:[['daejang','hojak'],[
           stream.on('text',d=>{txt+=d;const b=box();if(b)b.innerHTML=toHtml(txt);});
           const fin=await stream.finalMessage();if(fin.stop_reason==='refusal')throw new Error('refusal');
           finalTxt=fin.content.filter(c=>c.type==='text').map(c=>c.text).join('');}
-        const html=toHtml(finalTxt);const b=box();if(b)b.innerHTML=html;hist.push({role:'user',content:q},{role:'assistant',content:finalTxt});done&&done(html);}
+        const paid=charge(),html=toHtml(finalTxt)+'<p class="aiUse">'+(paid==='free'?'🎁 무료 질문 · ':'🪙 엽전 '+COST+'닢 씀 · ')+usageTxt()+'</p>';const b=box();if(b)b.innerHTML=html;const um=document.getElementById('aiMsg');if(um&&AI_ON())um.textContent=usageTxt();hist.push({role:'user',content:q},{role:'assistant',content:finalTxt});done&&done(html);}
       catch(err){const A=window.Anthropic;let why='AI 도깨비가 지금 대답을 못 하네.';
         if(A&&err instanceof A.AuthenticationError)why='🔑 AI 열쇠가 맞지 않네. 아래 "AI 열쇠"를 다시 넣어 주게.';
         else if(A&&err instanceof A.RateLimitError)why='잠시 질문이 몰렸네. 조금 뒤에 다시 물어 주게.';
@@ -2640,7 +2651,8 @@ const TART={exam:[['seodang','chaek'],['gamchal']],jobget:[['daejang','hojak'],[
         else if(err&&err.message==='lib')why='AI 도구를 불러오지 못했네. 인터넷 연결을 확인해 주게.';
         else if(err&&err.message==='refusal')why='그 질문은 AI 도깨비가 답하기 어렵네.';
         const b=box();if(b){b.innerHTML='<p class="aiErr">'+why+' 아래 <b>예전 방식 답</b>을 펼쳐 보게.</p>';const old=b.parentNode.querySelector('.aiOld');if(old)old.open=true;}}}
-    return {on:()=>get(ONK)==='1'&&(!!get(KEYK)||!!PROXY),ask,KEYK,ONK,proxy:!!PROXY};})();
+    const AI_ON=()=>get(ONK)==='1'&&(!!get(KEYK)||!!PROXY);
+    return {on:AI_ON,ask,KEYK,ONK,proxy:!!PROXY,usageTxt};})();
   window.__ai=AI;
   // 설정 줄: 질문 상자 밑 'AI 도깨비(시험판)' 켜기 + 열쇠 넣기(열쇠는 이 휴대폰에만 저장)
   {const af=document.querySelector('.askFree');if(af&&!$('aiRow')){const d=document.createElement('div');d.id='aiRow';d.className='aiRow';
@@ -2648,7 +2660,7 @@ const TART={exam:[['seodang','chaek'],['gamchal']],jobget:[['daejang','hojak'],[
     d.innerHTML='<label class="aiTog"><input type="checkbox" id="aiOn"> 🤖 <b>AI 도깨비</b> <small>(시험판)</small></label><button type="button" id="aiKeyBtn">🔑 AI 열쇠</button>'+
       '<div id="aiKeyBox" hidden><input id="aiKey" type="password" placeholder="sk-ant-로 시작하는 열쇠" autocomplete="off"><button type="button" id="aiKeySave">저장</button><p class="note">열쇠는 이 휴대폰에만 저장되고 다른 곳으로 보내지 않아요. 질문 한 번에 몇십 원 정도 들어요.</p></div><p class="aiMsg" id="aiMsg"></p>';
     af.after(d);const on=$('aiOn'),msg=$('aiMsg');on.checked=g(AI.ONK)==='1';
-    const paint=()=>{msg.textContent=on.checked?(g(AI.KEYK)||AI.proxy?'켜졌어요. 이제 질문하면 AI 도깨비가 답하고, 예전 방식 답은 아래에 접어 둬요.':'AI 열쇠를 먼저 넣어 주세요.'):'';};paint();
+    const paint=()=>{msg.textContent=on.checked?(g(AI.KEYK)||AI.proxy?'켜졌어요. '+AI.usageTxt():'AI 열쇠를 먼저 넣어 주세요.'):'하루 2번은 무료, 그다음은 질문 1번에 엽전 5닢이에요.';};paint();
     on.addEventListener('change',()=>{sv(AI.ONK,on.checked?'1':'');if(on.checked&&!g(AI.KEYK)&&!AI.proxy)$('aiKeyBox').hidden=false;paint();});
     $('aiKeyBtn').addEventListener('click',()=>{const b=$('aiKeyBox');b.hidden=!b.hidden;});
     $('aiKeySave').addEventListener('click',()=>{const v=$('aiKey').value.trim();sv(AI.KEYK,v);$('aiKey').value='';$('aiKeyBox').hidden=true;msg.textContent=v?'열쇠를 저장했어요.':'열쇠를 지웠어요.';setTimeout(paint,1200);});}}
