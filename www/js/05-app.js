@@ -2592,6 +2592,66 @@ const TART={exam:[['seodang','chaek'],['gamchal']],jobget:[['daejang','hojak'],[
     L.push('무엇이 궁금한가? 돈 얘기든 사람 얘기든, 편하게 털어놓게.');
     return nameize('<div class="bub dk"><span class="av"></span><div>'+L.map((t,i)=>'<p'+(i===0?' class="dkOpen"':'')+'>'+t+'</p>').join('')+'<div class="dkQuick">'+QUICK.map(([k,l])=>'<button type="button" data-qk="'+k+'">'+l+'</button>').join('')+'</div></div></div>');}
 
+  // ── AI 도깨비(시험판): 계산은 앱이, 말은 Claude가. 계산 결과(facts)와 규칙만 주고 그 안에서만 답하게 ──
+  function aiFacts(t,D,gi,K){const r=base,I=r.input,age=ageNow(r),Y0=new Date().getFullYear(),G=['아주 좋음','좋음','보통','약함'],strip=x=>String(x||'').replace(/<[^>]+>/g,'').trim();
+    let X=null;try{X=Haeseok.interpret(r,I.sex,age);}catch(e){}let m=null;try{m=MR.calc(r);}catch(e){}const cx=lifeCtx(I,age);
+    const TK=['money','promo','jobget','jobmove','biz','invest','estate','love','couple','marry','child','exam','health','people','move','travel'];
+    const yr=Y=>{const o={};TK.forEach(k=>{if(T[k])try{o[T[k].n]=G[grade(scoreOf(k,Y))];}catch(e){}});return o;};
+    const PL={父:'문서·집·계약·도움',兄:'사람·경쟁·동업',孫:'재능·새 일·자녀',財:'돈·실속',官:'일·자리·명예',鬼:'압박·건강'};
+    const runs=X?X.runs.filter(u=>u.to>=age&&u.from<=age+5).map(u=>({나이:Math.max(u.from,age)+'~'+Math.min(u.to,age+5)+'세',분야:PL[u.k]||'',흐름:u.g>=1.5?'좋음':u.g>=0.5?'괜찮음':u.g<=-1?'조심':'보통'})):[];
+    let jobs='';try{jobs=strip((window.__jobLines?window.__jobLines():[])[0]);}catch(e){}
+    const lab=x=>x&&x[0]?md(x):'';
+    return {이름:I.name||'',나이:age,성별:I.sex==='F'?'여자':'남자',오늘:new Date().toLocaleDateString('ko-KR'),처지:{기혼:!!(cx.married&&!cx.single),일:cx.rest?'쉬는 중/은퇴':'일하는 중'},
+      타고난:X?{힘:X.strong==='weak'?'좋은 사람의 도움을 받아 크는 편':'혼자서도 길을 내는 편',성격:strip(X.HL&&X.HL.char),돈체질:X.mType||'',맞는일:jobs,지금흐름:X.curRun?(PL[X.curRun.k]||'')+' 쪽, '+(X.curRun.g>=1?'좋음':X.curRun.g<=-1?'조심':'보통'):''}:{},
+      앞으로5년:runs,['올해('+Y0+')']:yr(Y0),['내년('+(Y0+1)+')']:yr(Y0+1),
+      이번질문:{주제:D.n,연도:K.Y,판정:G[gi],좋은달:K.bestC||'',쉬어갈달:(K.badC||[])[0]||'',좋은날:(K.bestDays||[]).slice(0,2).map(lab),좋은방향:K.dir||[],피할방향:K.badDir||[],짚은달:K.qm?{달:K.qm.m+'월',기운:K.qm.v>=0.8?'좋음':K.qm.v<=-0.4?'약함':'보통'}:null,삼재:K.sam?{지금삼재:K.sam.k>=0,끝나는해:K.sam.end,다음삼재:K.sam.next&&K.sam.next<=Y0+5?K.sam.next:null}:null},
+      행운:m?{색:m.color,방향:m.dir,모자란기운:m.need&&m.need[0]==='火'?'따뜻함':'시원함'}:{}};}
+  const AI=(()=>{const KEYK='hongmyeongguk.aikey',ONK='hongmyeongguk.aion',PROXY=''; // PROXY: 나중에 서버(server/worker.js)를 올리면 그 주소를 넣고, 열쇠 없이 씀
+    const get=k=>{try{return localStorage.getItem(k)||'';}catch(e){return '';}};let hist=[],libP=null;
+    const SYS=['너는 한국 전통 도깨비 "방망이 도깨비"다. 홍연기문(기문둔갑) 사주 앱에서 사용자의 질문에 답한다.',
+      '말투: 친근한 하게체("~일세", "~하게", "~네"). 사용자를 이름으로 부르되 "자네"도 쓸 수 있다.',
+      '반드시 지킬 것:',
+      '1) 사주 계산 결과는 아래 [계산 결과] JSON에 있는 것만 쓴다. 날짜·달·나이·점수·방향을 지어내지 마라. 없는 정보는 "그건 생일만으로는 짚기 어렵네"처럼 솔직히 말한다.',
+      '2) 질문이 묻는 것에 바로 답한다. 첫 줄은 결론 한두 문장(**굵게**). 질문의 처지(이미 시험을 쳤는지, 앞으로 볼지, 누구 일인지)를 정확히 읽고 맞춰 답한다.',
+      '3) 쉬운 생활 말로만. 宮·世·鬼·용신·십성·신강·조후·도화·홍염·공망·휴문 같은 전문 용어를 쓰지 마라.',
+      '4) 앞날 얘기는 지금 나이부터 5년 안만. 그 뒤는 말하지 마라.',
+      '5) 앞뒤가 엇갈리지 않게. 결론과 이유·조언이 같은 방향이어야 한다.',
+      '6) 짧게: 4~6줄. 형식(각 줄 맨 앞 표시): 결론 줄(표시 없음) / "🎬 " 이런 일이 생기기 쉽다(생활 장면 한 문장) / "🔍 " 왜 그런지 한 문장(계산 결과를 쉬운 말로) / "📅 " 때(좋은 달·날이 [계산 결과]에 있고 질문에 필요할 때만) / "💡 " 도깨비의 한 수(바로 할 수 있는 일 하나).',
+      '7) 겁주지 말고 따뜻하게. 나쁜 운도 "이렇게 하면 넘긴다"로 끝낸다. 건강·법·큰돈은 단정하지 말고 전문가와 함께 보라고 짧게 덧붙인다.',
+      '8) 마크다운 제목·목록 기호·표는 쓰지 말고, 굵게(**)만 쓴다.'].join('\n');
+    function loadLib(){if(window.Anthropic)return Promise.resolve();if(libP)return libP;libP=new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='js/vendor/anthropic.browser.js';sc.onload=ok;sc.onerror=()=>{libP=null;no(new Error('lib'));};document.head.appendChild(sc);});return libP;}
+    const esc=x=>String(x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+    const toHtml=txt=>esc(txt).split(/\n+/).map(l=>l.trim()).filter(Boolean).map((l,i)=>{l=l.replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');return /^💡/.test(l)?'<p class="hanSu">'+l.replace(/^💡\s*/,'💡 <b>도깨비의 한 수</b> ')+'</p>':/^🎬/.test(l)?'<p class="scene">'+l+'</p>':'<p'+(i===0?' class="ansV"':'')+'>'+l+'</p>';}).join('');
+    async function ask(q,facts,elId,done){const box=()=>document.getElementById(elId);let txt='';
+      const msgs=hist.slice(-6).concat([{role:'user',content:'[계산 결과]\n'+JSON.stringify(facts)+'\n\n[질문]\n'+q}]);
+      try{let finalTxt='';
+        if(PROXY){const res=await fetch(PROXY,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({system:SYS,messages:msgs})});if(!res.ok)throw new Error('proxy '+res.status);finalTxt=(await res.json()).text||'';}
+        else{await loadLib();const client=new window.Anthropic({apiKey:get(KEYK),dangerouslyAllowBrowser:true});
+          const stream=client.beta.messages.stream({model:'claude-opus-5-5',max_tokens:2000,betas:['server-side-fallback-2026-07-01'],fallbacks:'default',
+            output_config:{effort:'low'},system:[{type:'text',text:SYS,cache_control:{type:'ephemeral'}}],messages:msgs});
+          stream.on('text',d=>{txt+=d;const b=box();if(b)b.innerHTML=toHtml(txt);});
+          const fin=await stream.finalMessage();if(fin.stop_reason==='refusal')throw new Error('refusal');
+          finalTxt=fin.content.filter(c=>c.type==='text').map(c=>c.text).join('');}
+        const html=toHtml(finalTxt);const b=box();if(b)b.innerHTML=html;hist.push({role:'user',content:q},{role:'assistant',content:finalTxt});done&&done(html);}
+      catch(err){const A=window.Anthropic;let why='AI 도깨비가 지금 대답을 못 하네.';
+        if(A&&err instanceof A.AuthenticationError)why='🔑 AI 열쇠가 맞지 않네. 아래 "AI 열쇠"를 다시 넣어 주게.';
+        else if(A&&err instanceof A.RateLimitError)why='잠시 질문이 몰렸네. 조금 뒤에 다시 물어 주게.';
+        else if(A&&err instanceof A.APIError)why='AI 쪽에 문제가 생겼네('+err.status+'). 조금 뒤에 다시 해 보게.';
+        else if(err&&err.message==='lib')why='AI 도구를 불러오지 못했네. 인터넷 연결을 확인해 주게.';
+        else if(err&&err.message==='refusal')why='그 질문은 AI 도깨비가 답하기 어렵네.';
+        const b=box();if(b){b.innerHTML='<p class="aiErr">'+why+' 아래 <b>예전 방식 답</b>을 펼쳐 보게.</p>';const old=b.parentNode.querySelector('.aiOld');if(old)old.open=true;}}}
+    return {on:()=>get(ONK)==='1'&&(!!get(KEYK)||!!PROXY),ask,KEYK,ONK,proxy:!!PROXY};})();
+  window.__ai=AI;
+  // 설정 줄: 질문 상자 밑 'AI 도깨비(시험판)' 켜기 + 열쇠 넣기(열쇠는 이 휴대폰에만 저장)
+  {const af=document.querySelector('.askFree');if(af&&!$('aiRow')){const d=document.createElement('div');d.id='aiRow';d.className='aiRow';
+    const g=k=>{try{return localStorage.getItem(k)||'';}catch(e){return '';}},sv=(k,v)=>{try{v?localStorage.setItem(k,v):localStorage.removeItem(k);}catch(e){}};
+    d.innerHTML='<label class="aiTog"><input type="checkbox" id="aiOn"> 🤖 <b>AI 도깨비</b> <small>(시험판)</small></label><button type="button" id="aiKeyBtn">🔑 AI 열쇠</button>'+
+      '<div id="aiKeyBox" hidden><input id="aiKey" type="password" placeholder="sk-ant-로 시작하는 열쇠" autocomplete="off"><button type="button" id="aiKeySave">저장</button><p class="note">열쇠는 이 휴대폰에만 저장되고 다른 곳으로 보내지 않아요. 질문 한 번에 몇십 원 정도 들어요.</p></div><p class="aiMsg" id="aiMsg"></p>';
+    af.after(d);const on=$('aiOn'),msg=$('aiMsg');on.checked=g(AI.ONK)==='1';
+    const paint=()=>{msg.textContent=on.checked?(g(AI.KEYK)||AI.proxy?'켜졌어요. 이제 질문하면 AI 도깨비가 답하고, 예전 방식 답은 아래에 접어 둬요.':'AI 열쇠를 먼저 넣어 주세요.'):'';};paint();
+    on.addEventListener('change',()=>{sv(AI.ONK,on.checked?'1':'');if(on.checked&&!g(AI.KEYK)&&!AI.proxy)$('aiKeyBox').hidden=false;paint();});
+    $('aiKeyBtn').addEventListener('click',()=>{const b=$('aiKeyBox');b.hidden=!b.hidden;});
+    $('aiKeySave').addEventListener('click',()=>{const v=$('aiKey').value.trim();sv(AI.KEYK,v);$('aiKey').value='';$('aiKeyBox').hidden=true;msg.textContent=v?'열쇠를 저장했어요.':'열쇠를 지웠어요.';setTimeout(paint,1200);});}}
   function render(){
     const out=$('askOut');if(!base){out.innerHTML='';return;}
     if(histBase!==base){hist=[];histBase=base;curT=null;abQ=null;}
@@ -2728,6 +2788,10 @@ const TART={exam:[['seodang','chaek'],['gamchal']],jobget:[['daejang','hojak'],[
     const sp=D.special==='caution'||D.special==='samjae';
     const ans=(abQ?decide(abQ,K):talk(t,D,gi,K)).replace(/(<p[^>]*>)\s*(?:\p{Extended_Pictographic}\uFE0F?\s*)+/gu,'$1'); // 문단 앞 그림 글자는 빼고 글로만
     curHtml='<div class="bub me">'+escH(lastQ)+'</div><div class="bub dk"><span class="av"></span><div>'+softTone(fitProf(ans))+'<details class="askMore"'+(sp?' open':'')+'><summary>📜 자세한 풀이 보기</summary>'+hage(softTone(fitProf(h)))+'</details>'+follow(t,D)+'</div></div>';
+    if(AI.on()&&!abQ){const oldAns=softTone(fitProf(ans)),id='ai'+Date.now();
+      curHtml='<div class="bub me">'+escH(lastQ)+'</div><div class="bub dk"><span class="av"></span><div><div class="aiAns" id="'+id+'"><p class="aiWait">🤖 도깨비가 생각하는 중… 뚝딱</p></div>'+
+        '<details class="askMore aiOld"><summary>📋 예전 방식 답 보기(비교)</summary>'+oldAns+'</details><details class="askMore"><summary>📜 자세한 풀이 보기</summary>'+hage(softTone(fitProf(h)))+'</details>'+follow(t,D)+'</div></div>';
+      showAll();const myHtml=curHtml;AI.ask(lastQ,aiFacts(t,D,gi,K),id,html=>{if(curHtml===myHtml){curHtml=curHtml.replace(/<div class="aiAns" id="[^"]+">[\s\S]*?<\/div><details class="askMore aiOld">/,'<div class="aiAns">'+html+'</div><details class="askMore aiOld">');}});return;}
     showAll();
   }
   // 화면

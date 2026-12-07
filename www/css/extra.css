@@ -372,3 +372,16 @@ body.jiOpen{overflow:hidden}body.jiOpen #homeBtn,body.jiOpen .bnav{display:none!
 .tmBill.tmGold.g2{background-image:url(../img/goldbar2.png);width:38px;height:36px;margin:-18px 0 0 -19px}
 .tmBill.tmGold::after{content:"✦";left:auto;right:4px;top:-6px;width:auto;height:auto;background:none;filter:none;color:#fffbe0;font-size:13px;text-shadow:0 0 6px #fff,0 0 10px #ffd34d;animation:tgTw .35s ease-in-out infinite alternate}
 @keyframes tgTw{from{opacity:.2;transform:scale(.6)}to{opacity:1;transform:scale(1.2)}}
+/* AI 도깨비(시험판) */
+.aiRow{margin:8px 0 0;display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.aiTog{display:flex;align-items:center;gap:6px;font-size:15px;color:var(--ink)}.aiTog input{width:20px;height:20px}
+#aiKeyBtn{padding:6px 10px;font-size:13px;border-radius:10px;border:1.5px solid #d9c8f0;background:#fff;color:#6a4fa0}
+#aiKeyBox{flex-basis:100%;display:flex;flex-wrap:wrap;gap:6px}#aiKeyBox[hidden]{display:none}
+#aiKey{flex:1;min-width:0;padding:10px;border-radius:10px;border:1.5px solid #d9c8f0;font-size:14px}
+#aiKeySave{padding:10px 14px;border-radius:10px;border:0;background:#8a6fd0;color:#fff;font-weight:700}
+#aiKeyBox .note{flex-basis:100%;margin:0;font-size:12px}
+.aiMsg{flex-basis:100%;margin:0;font-size:13px;color:#7a5aa0}.aiMsg:empty{display:none}
+.aiWait{color:#8a6fd0;font-weight:700;animation:aiPulse 1s ease-in-out infinite alternate}
+@keyframes aiPulse{from{opacity:.45}to{opacity:1}}
+.aiErr{color:#b5121c;font-weight:700}
+.aiOld summary{color:#8a7a9a}
