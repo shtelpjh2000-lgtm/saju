@@ -59,6 +59,7 @@ const url = 'file://' + require('path').resolve(__dirname, '../www/index.html');
   // 장신구 질문엔 장신구로 답하기, 자세한 풀이엔 칸·문 같은 어려운 말 없게
   { await askT('금반지나 금목걸이 많이 하고 다니면 좋을까?'); const a = await pg.evaluate(() => document.querySelector('#askOut .cur').innerText); if (!/금|은|장신구|지니/.test(a)) errs.push('장신구 질문에 엉뚱한 답'); }
   { await askT('시험 붙을까?'); const d = await pg.evaluate(() => { const x = document.querySelector('#askOut .cur details'); return x ? x.innerHTML : ''; }); if (/칸에|문\(|자리\(|휴문|공망/.test(d)) errs.push('자세한 풀이에 어려운 말'); }
+  { await askT('12월 시험합격운은'); const a = await pg.evaluate(() => document.querySelector('#askOut .cur').innerText); if (/복습|접수 마감|서류는 두 번|피할 달|미루게/.test(a)) errs.push('12월 시험합격에 엇갈린 말'); }
   { await askT('이번달 시험합격'); const a = await pg.evaluate(() => document.querySelector('#askOut .cur').innerText); if (/복습|접수 마감|서류는 두 번/.test(a)) errs.push('이미 친 시험(이번달 합격)에 준비 얘기'); }
   // 삼재 '언제 끝나'엔 해(년)로 답해야 함, '남편 승진'은 승진으로
   { await askT('삼재가 언제 끝나냐'); const a = await pg.evaluate(() => document.querySelector('#askOut .cur .ansV').innerText); if (!/삼재/.test(a) || !/\d{4}년|올해|아닐세/.test(a)) errs.push('삼재 끝 대답 이상: ' + a.slice(0, 60)); }
