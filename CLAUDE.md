@@ -37,8 +37,13 @@
 ## 검사 (고친 뒤 꼭)
 - `node tests/check.js` — 운곡 화면 15명 명국 값 1965칸 일치 + 무작위 500명 풀이 오류 없음
 - `node tests/book.js` — 「기문둔갑 원칙」 예시 명국 12개와 책 결론(용신·진용·개운·대운 살성 등) 대조
+- `node tests/questions.js` — 실제 질문 모음 `tests/questions.json`(질문·나오면 안 되는 말 `bad`·꼭 나올 말 `need`) 대답 검사, 결과는 `tests/questions-out.txt`. 사용자가 보내 준 진짜 질문은 여기에 더함
 - `node tests/browser.js` — 실제 화면(음력 입력·질문 열기·모든 탭·전문가 보기) 오류 없음
 - 계산을 일부러 바꿨고 화면과 다시 맞췄을 때만 `node tests/make-fixture.js`로 기준값 갱신
+
+## 핵심 3가지·스토어
+- 첫 화면은 핵심 세 버튼 `CORE3`(오늘 운세·올해 운세·도깨비에게 묻기, `.core3`)이 맨 앞, 방망이·부적·카톡 보내기는 `<details class="moreBox">` '🎁 더 보기' 안에 접어 둠
+- 개인정보 처리방침 `www/privacy.html`(https://shtelpjh2000-lgtm.github.io/saju/privacy.html), 질문 목록 아래 안내에 링크. 스토어 화면 사진 `store/screenshots/1_입력~6_도깨비부적.png`(1080×2160). 구글 결제는 Play Console 개발자 계정 뒤에 `window.__pay`에 붙임
 
 ## 배포
 - `main`에 push하면 GitHub Pages(웹)와 Actions "앱 만들기 (APK)"가 자동 실행, 릴리스 `vNN`에 `hongmyeongguk.apk`가 올라감.

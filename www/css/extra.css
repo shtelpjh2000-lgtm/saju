@@ -386,3 +386,17 @@ body.jiOpen{overflow:hidden}body.jiOpen #homeBtn,body.jiOpen .bnav{display:none!
 .aiErr{color:#b5121c;font-weight:700}
 .aiOld summary{color:#8a7a9a}
 .aiUse{font-size:12px;color:#8a7a9a;margin:6px 0 0}
+/* 핵심 세 가지(오늘·올해·도깨비) */
+.core3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0 6px}
+.core3 button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:14px 4px 12px;border-radius:18px;border:0;color:#fff;box-shadow:0 6px 16px rgba(160,80,160,.22)}
+.core3 button:nth-child(1){background:linear-gradient(160deg,#ffb347,#ff7a59)}
+.core3 button:nth-child(2){background:linear-gradient(160deg,#ff8fb3,#c86dd7)}
+.core3 button:nth-child(3){background:linear-gradient(160deg,#8a6fd0,#5a4fb0)}
+.core3 i{font-style:normal;font-size:28px;line-height:1.1}.core3 b{font-size:16px;font-weight:900;word-break:keep-all}.core3 small{font-size:11.5px;opacity:.9;word-break:keep-all}
+/* 더 보기(방망이·부적·공유) */
+.moreBox{margin:16px 0 0;border-radius:18px;background:#fffaf0;border:2px solid #ffe2a8;padding:4px 12px}
+.moreBox>summary{cursor:pointer;padding:12px 4px;font-size:17px;font-weight:800;color:#a8620f;list-style:none}
+.moreBox>summary::-webkit-details-marker{display:none}
+.moreBox>summary small{display:block;font-size:13px;font-weight:600;color:#b08a5a;margin-top:2px}
+.moreBox[open]>summary{border-bottom:1px dashed #f1c27d}
+.core3 small{color:#fff}

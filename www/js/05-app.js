@@ -2138,12 +2138,20 @@ const TART={exam:[['seodang','chaek'],['gamchal']],jobget:[['daejang','hojak'],[
       localStorage.setItem('hongmyeongguk.yeogo',JSON.stringify({d:I.y+'-'+P(I.m)+'-'+P(I.d),list:pr.filter(x=>x.c.a).map(x=>({s:iso(x.c.a),e:iso(x.c.b),txt:x.n+' — '+x.c.lab+', '+x.w}))}));}catch(e){}
     heroData={k:A[0],nick,punch,line:L[0].replace(/<[^>]+>/g,''),name:r.input.name||'',Y};
     try{pastL=pastList();}catch(e){pastL=[];}
-    return (r.input&&r.input.noTime?'<p class="noTimeW">⏰ 태어난 시를 몰라 낮 12시로 봤네. 태어난 <b>시에 따라 풀이가 많이 달라지니</b>, 시를 알면 훨씬 정확해지네.</p>':'')+'<p class="hPunch">'+punch.replace(/^자네,/,jane()+',')+'</p>'+pastHtml()+'<p class="hTitle"><small>'+Y+'년, '+jane()+'는</small><b>'+nick+'</b><small>일세.</small></p>'+
+    return (r.input&&r.input.noTime?'<p class="noTimeW">⏰ 태어난 시를 몰라 낮 12시로 봤네. 태어난 <b>시에 따라 풀이가 많이 달라지니</b>, 시를 알면 훨씬 정확해지네.</p>':'')+'<p class="hPunch">'+punch.replace(/^자네,/,jane()+',')+'</p>'+CORE3+pastHtml()+'<p class="hTitle"><small>'+Y+'년, '+jane()+'는</small><b>'+nick+'</b><small>일세.</small></p>'+
       L.map(x=>'<p class="hLine">'+x+'</p>').join('')+(window.__mrLine&&window.__mrLine()?'<p class="hLine mrL">'+window.__mrLine()+'</p>':'')+artFig(A[0])+
       (pr.length?'<div class="yeogo"><p class="ygH">도깨비 방망이<small>뚝딱, 복이 나오는 달</small></p>'+pr.map(x=>'<p class="ygI"><b>'+x.n+'</b><span>'+x.c.lab+'<br><small>'+x.w+'</small></span>'+dday(x.c)+'</p>').join('')+'<p class="ygN">그 달이 오면 아침 알림으로 일러 주겠네. (알림을 켜 두게)</p></div>':'')+
 
+      '<details class="moreBox"><summary>🎁 더 보기 <small>오늘의 방망이 · 도깨비 부적 · 카톡 보내기</small></summary>'+
       bokHtml()+'<div class="bjWrap"><button type="button" class="bjGo">🧧 나만의 도깨비 부적 받기</button><div class="bjOut"></div></div>'+
-      '<div class="hBtns"><button type="button" class="heroShare">이 풀이 카톡으로 보내기</button><button type="button" class="withGo">💌 친구한테 궁합 링크 보내기</button></div>';}
+      '<div class="hBtns"><button type="button" class="heroShare">이 풀이 카톡으로 보내기</button><button type="button" class="withGo">💌 친구한테 궁합 링크 보내기</button></div></details>';}
+  // 핵심 세 가지를 맨 앞에: 오늘 운세 · 올해 운세 · 도깨비에게 묻기(나머지는 '더 보기'와 아래 메뉴로)
+  const CORE3='<div class="core3"><button type="button" data-c="il"><i>☀️</i><b>오늘 운세</b><small>오늘 하루 한 줄</small></button><button type="button" data-c="sin"><i>🎊</i><b>올해 운세</b><small>좋은 달·조심할 달</small></button><button type="button" data-c="ask"><i>👹</i><b>도깨비에게 묻기</b><small>궁금한 걸 바로</small></button></div>';
+  document.addEventListener('click',e=>{const b=e.target.closest('.core3 button');if(!b||!base)return;const c=b.dataset.c;
+    if(c==='ask'){const i=document.querySelector('.qaI[data-k=ask]');if(i&&!i.classList.contains('open'))i.querySelector('.qaQ').click();setTimeout(()=>{const q=$('askQ');if(q){q.scrollIntoView({behavior:'smooth',block:'center'});setTimeout(()=>q.focus({preventScroll:true}),350);}},150);return;}
+    if(c==='il'){const n=new Date(),P=v=>String(v).padStart(2,'0');$('ild').value=n.getFullYear()+'-'+P(n.getMonth()+1)+'-'+P(n.getDate());}
+    const m=$('mode').querySelector('button[data-v="'+c+'"]');if(m)m.click();
+    setTimeout(()=>{const h=[...document.querySelectorAll('#out h2')].find(x=>x.offsetParent);(h||$('out')).scrollIntoView({behavior:'smooth',block:'start'});},250);});
   // 올해 운세 맨 위: 그해만의 성격 카드(띠·한 해 별명·별점·다른 해와 달라지는 점) — 올해와 내년이 확실히 달라 보이게
   const YKEY={財:['거두는 해','돈과 실속을 거둬들이는'],官:['올라서는 해','자리와 이름이 올라서는'],父:['다지는 해','문서·공부로 바탕을 다지는'],孫:['펼치는 해','새 일과 재능을 펼치는'],兄:['어울리는 해','사람과 어울려 판을 키우는'],鬼:['버티는 해','몸과 마음을 지키며 버티는'],世:['나를 세우는 해','내 중심을 바로 세우는']};
   const YCOL={甲:'푸른',乙:'푸른',丙:'붉은',丁:'붉은',戊:'누런',己:'누런',庚:'흰',辛:'흰',壬:'검은',癸:'검은'},YANI={子:'쥐',丑:'소',寅:'호랑이',卯:'토끼',辰:'용',巳:'뱀',午:'말',未:'양',申:'원숭이',酉:'닭',戌:'개',亥:'돼지'};
