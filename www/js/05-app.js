@@ -1066,6 +1066,27 @@ nav.classList.toggle('show',on);document.body.classList.toggle('hasnav',$('out')
   $('mode').addEventListener('click',()=>setTimeout(()=>{$('ghWrap').style.display=mode==='gh'?'block':'none';
     if(mode==='gh'&&base){if(!gsex||!$('ghWrap').dataset.init){gsex=base.input.sex==='M'?'F':'M';[...$('ghSex').children].forEach(x=>x.classList.toggle('on',x.dataset.v===gsex));const p=loadP();if(p){setForm(p);try{partner=calcPartner(p);show();}catch(_){}}$('ghWrap').dataset.init='1';}}},0));
   const pill=g=>g>=2?['g3','아주 좋아요']:g>=1?['g2','좋아요']:g<=-1?['g0','노력이 필요해요']:['g1','무난해요'];
+  // AI 궁합 대화: 궁합 결과(점수·등급·항목별 풀이)를 주고 두 사람에 대한 질문을 이어서 물음
+  const GSYS=['너는 한국 전통 도깨비 "방망이 도깨비"다. 사주 앱의 궁합 화면에서 두 사람 궁합에 대한 질문에 답한다.',
+    '말투: 친근한 하게체("~일세", "~하게", "~네").',
+    '반드시 지킬 것:',
+    '1) [궁합 결과]에 있는 점수·등급·항목별 풀이만 근거로 쓴다. 없는 날짜·나이·점수를 지어내지 마라. 앱이 낸 등급(좋다/노력이 필요하다)의 방향을 뒤집지 마라.',
+    '2) 질문에 바로 답한다. 첫 줄은 결론 한두 문장(**굵게**).',
+    '3) 결혼·이별 같은 큰 결정은 단정하지 말고 "두 사람 마음이 제일 중요하네"를 깔고 말한다. 상대를 나쁜 사람으로 몰지 마라.',
+    '4) 쉬운 생활 말로. 일간·일지·세기·원진·육합 같은 용어는 쓰지 말고 "타고난 성품", "생활 리듬", "띠"처럼 풀어 말한다.',
+    '5) [궁합 결과].앞대화가 있으면 이어지는 대화로 답한다. 앞날 얘기는 5년 안만.',
+    '6) 짧게 4~6줄. 형식: 결론 줄(표시 없음) / "🔍 " 왜 그런지(궁합 항목을 쉬운 말로) / "💞 " 두 사람 사이에 생기기 쉬운 장면 한 문장 / "💡 " 도깨비의 한 수(오늘 바로 할 수 있는 일 하나).',
+    '7) 마크다운 제목·목록 기호·표는 쓰지 말고, 굵게(**)만 쓴다.'].join('\n');
+  let ghFacts=null,ghLog=[],ghLogKey='';
+  const ghBox=()=>!(window.__ai&&window.__ai.on())?'':'<div class="aiBox ghAsk"><h4>💬 이 궁합, 도깨비에게 물어보기 <small>🤖 AI</small></h4><div class="aiChips">'+['결혼해도 될까?','자주 싸우는데 어떻게 해?','올해 둘 사이는 어때?','서로 뭘 조심하면 좋아?'].map(q=>'<button type="button" class="aiChip" data-q="'+q+'">'+q+'</button>').join('')+'</div>'+
+    '<div id="ghAiLog">'+ghLog.map((x,i)=>'<div class="bub me">'+x.q.replace(/</g,'&lt;')+'</div><div class="aiAns" id="ghAi'+i+'">'+(x.html||'<p class="aiWait">🤖 도깨비가 두 사람을 살펴보는 중… 뚝딱</p>')+'</div>').join('')+'</div>'+
+    '<div class="askFree"><input id="ghQ" placeholder="두 사람에 대해 궁금한 것 · 예: 이 사람이랑 결혼해도 될까?" aria-label="궁합 질문"><button type="button" id="ghAskGo">묻기</button></div><p class="aiMsg">'+window.__ai.usageTxt()+'</p></div>';
+  function ghAsk(q){q=(q||'').trim();if(!q||!ghFacts||!window.__ai)return;const i=ghLog.length;ghLog.push({q,html:''});
+    const prev=ghLog.slice(Math.max(0,i-2),i).filter(x=>x.html).map(x=>({질문:x.q,대답:x.html.replace(/<p class="aiUse">[\s\S]*$/,'').replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim()}));
+    window.renderGung();const el=$('ghAi'+i);if(el)el.scrollIntoView({behavior:'smooth',block:'center'});
+    window.__ai.ask(q,Object.assign({},ghFacts,{앞대화:prev}),'ghAi'+i,html=>{ghLog[i].html=html;},{sys:GSYS,noHist:true,tag:'궁합 결과',qtag:'질문'});}
+  document.addEventListener('click',e=>{const c=e.target.closest('.ghAsk .aiChip');if(c){ghAsk(c.dataset.q);return;}if(e.target.closest('#ghAskGo')){ghAsk($('ghQ').value);}});
+  document.addEventListener('keydown',e=>{if(e.target&&e.target.id==='ghQ'&&e.key==='Enter')ghAsk(e.target.value);});
   window.renderGung=function(){
     $('typecard').style.display='none';$('fourcard').style.display='none';
     const R=$('reading');
@@ -1140,6 +1161,11 @@ nav.classList.toggle('show',on);document.body.classList.toggle('hasnav',$('out')
     html+='<h4>💌 잘 지내는 팁</h4>'+[...new Set(tips)].map(t=>'<p>· '+t+'</p>').join('');
     if(!B.hasTime)html+='<p class="note">상대방 태어난 시를 몰라서 시주를 빼고 봤어요. 시를 알면 더 정확해져요.</p>';
     html+='<p class="note">궁합은 두 사람의 일간·일지·띠·오행·기질과 기문 겉궁합(세기)·속궁합(일간)을 전통 역학 원리로 비교한 참고용 풀이예요. 좋은 관계는 결국 두 사람의 마음과 노력으로 만들어져요.</p>';
+    {const strip=x=>String(x).replace(/<[^>]+>/g,'').trim(),key=anS+'|'+B.input.y+'-'+B.input.m+'-'+B.input.d;if(key!==ghLogKey){ghLog=[];ghLogKey=key;}
+     ghFacts={나:{이름:anS,성별:A.input.sex==='F'?'여자':'남자'},상대:{이름:bnS,성별:B.input.sex==='F'?'여자':'남자',태어난시앎:!!B.hasTime},점수:score,등급:grade[0],
+       항목:parts.map(([t,sub,g,txt])=>({항목:strip(t),판정:pill(g)[1],풀이:strip(txt)})).concat([{항목:'두 사람의 기질',판정:pill(g5)[1],풀이:strip(t5)}]),잘지내는팁:[...new Set(tips)],
+       내올해운:window.__aiBase?window.__aiBase():null};}
+    html+=ghBox();
     R.innerHTML=html;
     if(window.__hangulize)window.__hangulize(R);
   };
@@ -1312,6 +1338,25 @@ nav.classList.toggle('show',on);document.body.classList.toggle('hasnav',$('out')
   function elLine(){const c=elCount(base);const w=weakEls(base);
     return '<div class="jmEl">'+c.map((v,i)=>'<span class="'+(w.includes(i)?'lo':'')+'">'+ELH[i]+' '+ELN[i]+' <b>'+v+'</b></span>').join('')+'</div><p class="note">사주 여덟 글자의 오행이에요. 부족한 <b>'+w.map(i=>ELN[i]).join('·')+'</b> 기운을 이름 소리(발음오행)로 보하면 <b>🌿 사주 보완</b> 표시가 붙어요.</p>';}
   function certBar(){return '<div class="jmCert"><button type="button" id="jmMake">📜 작명증서 출력</button><p class="note">위 이름 3개가 도깨비작명연구소 작명증서 1장과 해석 1장에 자동으로 들어가 PDF 파일로 나와요.</p></div>';}
+  // AI 이름 풀이: 고른 이름 3개(한자 뜻·수리·사주 보완)를 그 사람 사주 오행과 함께 주고 왜 좋은지 풀어 줌(버튼을 눌렀을 때만)
+  const JSYS=['너는 "도깨비작명연구소"의 작명 도깨비다. 사주 앱이 골라 준 이름 3개를 아이(또는 개명하는 사람)의 사주에 맞춰 풀어 준다.',
+    '말투: 품위 있는 하게체("~일세", "~하네"). 작명가다운 믿음직한 느낌으로.',
+    '반드시 지킬 것:',
+    '1) [작명 자료]에 있는 한자 뜻·획수 풀이(수리)·사주 보완·음양만 근거로 쓴다. 한자 뜻이나 획수를 지어내지 마라.',
+    '2) 원형이정·수리·발음오행 같은 작명 말은 써도 되지만, 쓸 때는 바로 쉬운 말로 풀어 준다.',
+    '3) 형식: 첫 줄 결론(**굵게**, 세 이름이 이 사주에 왜 맞는지 한 문장) / 이름마다 한 줄씩 "🌟 이름(漢字) — " 뒤에 글자 뜻과 이 사주에 좋은 점 두 문장 / "👑 " 도깨비 추천 한 이름과 그 까닭 한 문장 / "💡 " 이름을 정할 때 한 가지 조언(가족이 불러 보기 등).',
+    '4) 다른 이름을 새로 지어 주지 마라. 이 세 이름만 다룬다. 이름은 가족과 충분히 상의하라는 뜻을 💡에 담는다.',
+    '5) 마크다운 제목·목록 기호·표는 쓰지 말고, 굵게(**)만 쓴다.'].join('\n');
+  const jmAiDone={};let jmAiKey='';
+  function jmFacts(list){const sur=SURS[+sel.value],c=elCount(base),w=weakEls(base),strip=x=>String(x||'').replace(/<[^>]+>/g,'').trim();
+    return {성:sur[0]+'('+sur[1]+')',성별:jsex==='M'?'남자':'여자',사주오행:Object.fromEntries(c.map((v,i)=>[ELN[i],v])),모자란기운:w.map(i=>ELN[i]),
+      이름들:list.map(e=>({이름:sur[0]+e.k,한자:sur[1]+e.a+e.b,글자뜻:[e.ha[1]+' '+e.ha[2]+'('+e.a+')',e.hb[1]+' '+e.hb[2]+'('+e.b+')'],
+        수리:e.f.map(x=>x.n+' '+x.v+'수 '+(x.s.gy||'')+(x.s.un?'·'+x.s.un:'')),사주보완:(e.comp||[]).map(i=>ELN[i]||i),음양조화:!!e.yy,앱풀이:strip(nameText(e))}))};}
+  document.addEventListener('click',e=>{if(!e.target.closest('#jmAiGo')||!window.__ai)return;const list=lastList.slice(0,3),k=list.map(x=>x.a+x.b).join(',');jmAiKey=k;
+    const b=$('jmAi');if(b)b.innerHTML='<p class="aiWait">🤖 작명 도깨비가 세 이름을 풀어 보는 중… 뚝딱</p>';const gb=e.target.closest('#jmAiGo');if(gb.nextElementSibling&&gb.nextElementSibling.classList.contains('aiMsg'))gb.nextElementSibling.remove();gb.remove();
+    window.__ai.ask('이 세 이름이 이 사주에 왜 좋은지 풀어 주게.',jmFacts(list),'jmAi',html=>{jmAiDone[k]=html;},{sys:JSYS,noHist:true,tag:'작명 자료',qtag:'부탁'});});
+  const jmAiBox=()=>{if(!(window.__ai&&window.__ai.on())||!lastList.length)return '';const k=lastList.slice(0,3).map(x=>x.a+x.b).join(','),done=jmAiDone[k];
+    return '<div class="aiBox jmAiBox"><h4>🤖 작명 도깨비의 이름 풀이</h4>'+(done||jmAiKey===k?'':'<button type="button" id="jmAiGo">🤖 이 세 이름, 도깨비에게 자세히 듣기</button><p class="aiMsg">'+window.__ai.usageTxt()+'</p>')+'<div class="aiAns" id="jmAi">'+(done||(jmAiKey===k?'<p class="aiWait">🤖 작명 도깨비가 세 이름을 풀어 보는 중… 뚝딱</p>':''))+'</div></div>';};
   window.renderJm=function(){
     ['typecard','fourcard','mapCard'].forEach(id=>{const el=$(id);if(el)el.style.display='none';});
     const R=$('reading');const sur=SURS[+sel.value];
@@ -1332,7 +1377,7 @@ nav.classList.toggle('show',on);document.body.classList.toggle('hasnav',$('out')
     if(!lastList.length){R.innerHTML=h+'<p>위에서 <b>성씨</b>와 <b>성별</b>을 고르고 <b>좋은 이름 받기</b>를 눌러 주세요. 명국에 넣은 생년월일시로 사주 오행까지 함께 봐 드려요.</p>'+elLine();return;}
     h+='<p class="jmSub"><b>'+sur[0]+'('+sur[1]+', '+sur[2]+'획)</b> 씨 '+(jsex==='M'?'남자':'여자')+' 이름 · 원형이정 네 격에 흉한 수리가 없는 이름 중 <b>가장 좋은 3개</b>를 골랐어요. 다시 누르면 같은 결과가 나오고, 한자는 <b>같은 소리 다른 한자</b>에서 바꿀 수 있어요.</p>'+elLine();
     h+=lastList.slice(0,showN).map((e,i)=>card(e,i,false)).join('');
-    h+=certBar()+'<p class="note">수리 풀이는 81수리 길흉, 이름 자료와 획수는 도깨비작명연구소 작명 자료(원획법)를 따랐어요. 이름은 평생 쓰는 것이니 가족과 충분히 상의해 정해 주세요.</p>';
+    h+=jmAiBox()+certBar()+'<p class="note">수리 풀이는 81수리 길흉, 이름 자료와 획수는 도깨비작명연구소 작명 자료(원획법)를 따랐어요. 이름은 평생 쓰는 것이니 가족과 충분히 상의해 정해 주세요.</p>';
     R.innerHTML=h;
     R.querySelectorAll('.jmPkBtn').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.k;const i=picked.findIndex(p=>p.a+p.b===k);
       if(i>=0)picked.splice(i,1);else{if(picked.length>=3){alert('증서에는 이름을 3개까지 넣을 수 있어요.');return;}const e=lastList.find(x=>x.a+x.b===k);if(e)picked.push(e);}

@@ -423,3 +423,11 @@ body.pgAsk:not(.qaOn) #out>:not(#askCard):not(#whoBar),body.pgMap:not(.qaOn) #ou
 body.pgAsk .pgB2,body.pgMap .pgB2,body.pgAlarm .pgB2{display:inline-block}
 .hMini{display:flex;gap:8px;margin:8px 0 0}
 .hMini button{flex:1;padding:12px 4px;border:1px solid #f3d3e6;border-radius:14px;background:#fff8fc;font:inherit;font-size:16px;font-weight:700;color:#5b3a8c}
+/* AI 상자(궁합 대화·작명 풀이) */
+.aiBox{margin:18px 0 8px;padding:14px;border:1.5px solid #e6d4f5;border-radius:16px;background:#fbf7ff}
+.aiBox h4{margin:0 0 10px}
+.aiBox h4 small{font-size:12px;color:#8a6bb8;font-weight:600}
+.aiChips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.aiChip{padding:8px 12px;border:1px solid #e3cff3;border-radius:18px;background:#fff;font:inherit;font-size:14px;font-weight:700;color:#6b3fa0}
+#jmAiGo{width:100%;padding:13px;border:0;border-radius:14px;background:linear-gradient(135deg,#a78bfa,#ec4899);color:#fff;font:inherit;font-weight:800;font-size:16px}
+.aiBox .bub.me{margin:10px 0 6px}
