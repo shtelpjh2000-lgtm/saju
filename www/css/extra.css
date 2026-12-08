@@ -421,3 +421,5 @@ body:not(.qaOn) #askCard,body:not(.qaOn) #mapCard,body:not(.qaOn) #alarmCard{dis
 body.pgAsk:not(.qaOn) #askCard,body.pgMap:not(.qaOn) #mapCard,body.pgAlarm:not(.qaOn) #alarmCard{display:block!important}
 body.pgAsk:not(.qaOn) #out>:not(#askCard):not(#whoBar),body.pgMap:not(.qaOn) #out>:not(#mapCard):not(#whoBar),body.pgAlarm:not(.qaOn) #out>:not(#alarmCard):not(#whoBar){display:none!important}
 body.pgAsk .pgB2,body.pgMap .pgB2,body.pgAlarm .pgB2{display:inline-block}
+.hMini{display:flex;gap:8px;margin:8px 0 0}
+.hMini button{flex:1;padding:12px 4px;border:1px solid #f3d3e6;border-radius:14px;background:#fff8fc;font:inherit;font-size:16px;font-weight:700;color:#5b3a8c}

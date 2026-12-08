@@ -2148,9 +2148,9 @@ const TART={exam:[['seodang','chaek'],['gamchal']],jobget:[['daejang','hojak'],[
       '<div class="hBtns"><button type="button" class="heroShare">이 풀이 카톡으로 보내기</button><button type="button" class="withGo">💌 친구한테 궁합 링크 보내기</button></div></div></div>';}
   // 핵심 세 가지를 맨 앞에: 오늘 운세 · 올해 운세 · 도깨비에게 묻기(나머지는 '더 보기'와 아래 메뉴로)
   // 첫 화면은 단순하게: 나머지는 눌러서 들어가는 화면(body.pgQa = 궁금한 것 목록, body.pgMore = 올해 이름·방망이·부적)
-  const HMENU='<div class="hMenu"><button type="button" data-p="pgQa">🙋 궁금한 것 골라 보기 <b>›</b></button><button type="button" data-p="pgMore">🎁 올해 이름 · 방망이 · 부적 <b>›</b></button></div>';
+  const HMENU='<div class="hMenu"><button type="button" data-p="pgQa">🙋 궁금한 것 골라 보기 <b>›</b></button><button type="button" data-p="pgMore">🎁 올해 이름 · 방망이 · 부적 <b>›</b></button></div><div class="hMini"><button type="button" data-v="jm">✍️ 작명</button><button type="button" data-v="gh">💞 궁합</button><button type="button" data-v="dm">🌙 꿈해몽</button></div>';
   window.__pg=function(p){const B=document.body;B.classList.remove('pgQa','pgMore');if(p)B.classList.add(p);window.scrollTo(0,0);};
-  document.addEventListener('click',e=>{const m=e.target.closest('.hMenu button');if(m){window.__pg(m.dataset.p);return;}if(e.target.closest('.pgBack'))window.__pg(null);});
+  document.addEventListener('click',e=>{const v=e.target.closest('.hMini button');if(v){const t=$('mode').querySelector('button[data-v="'+v.dataset.v+'"]');if(t)t.click();window.scrollTo(0,0);return;}const m=e.target.closest('.hMenu button');if(m){window.__pg(m.dataset.p);return;}if(e.target.closest('.pgBack'))window.__pg(null);});
   const CORE3='<div class="core3"><button type="button" data-c="il"><i>☀️</i><b>오늘 운세</b><small>오늘 하루 한 줄</small></button><button type="button" data-c="sin"><i>🎊</i><b>올해 운세</b><small>좋은 달·조심할 달</small></button><button type="button" data-c="ask"><i>👹</i><b>도깨비에게 묻기</b><small>궁금한 걸 바로</small></button></div>';
   document.addEventListener('click',e=>{const b=e.target.closest('.core3 button');if(!b||!base)return;const c=b.dataset.c;
     if(c==='ask'){window.__pg('pgQa');const i=document.querySelector('.qaI[data-k=ask]');if(i&&!i.classList.contains('open'))i.querySelector('.qaQ').click();setTimeout(()=>{const q=$('askQ');if(q){q.scrollIntoView({behavior:'smooth',block:'center'});setTimeout(()=>q.focus({preventScroll:true}),350);}},150);return;}
