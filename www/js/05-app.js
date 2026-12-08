@@ -673,7 +673,7 @@ $('save').addEventListener('click',()=>{if(!cur)return;const I=cur.input,p=v=>St
 
 // ── 언제나 보이는 '처음으로' 단추: 생일 입력 화면으로 ──
 (function(){const hb=document.createElement('button');hb.type='button';hb.id='homeBtn';hb.textContent='🏠 처음으로';document.body.appendChild(hb);
-  hb.addEventListener('click',()=>{const b=$('mode')&&$('mode').querySelector('button[data-v="won"]');if(b&&mode!=='won')b.click();document.body.classList.add('formOpen');window.scrollTo({top:0,behavior:'smooth'});});})();
+  hb.addEventListener('click',()=>{document.body.classList.remove('pgQa','pgMore');const b=$('mode')&&$('mode').querySelector('button[data-v="won"]');if(b&&mode!=='won')b.click();document.body.classList.add('formOpen');window.scrollTo({top:0,behavior:'smooth'});});})();
 // ── 매일 일진 알림 (앱으로 설치했을 때 동작) ──
 const AL_KEY='hongmyeongguk.alarm';
 const LN=(()=>{try{const C=window.Capacitor;if(!C||!(C.isNativePlatform&&C.isNativePlatform()))return null;return (C.Plugins&&C.Plugins.LocalNotifications)||(C.registerPlugin&&C.registerPlugin('LocalNotifications'))||null;}catch(e){return null;}})();
@@ -880,7 +880,7 @@ alDraw();
   }
   function drawOut(){
     const el=$('todayOut');if(!el)return;
-    if(!base||mode==='il'||mode==='gh'||mode==='jm'||mode==='dm'){el.style.display='none';return;}
+    if(!base||mode==='sin'||mode==='il'||mode==='gh'||mode==='jm'||mode==='dm'){el.style.display='none';return;}
     try{el.innerHTML=html(base,base.input.name,false);el.style.display='block';}catch(e){el.style.display='none';}
   }
   function drawTop(){ // 사주를 넣기 전에는 아무 운세도 보여 주지 않아요(지난번 사람 카드도 숨김)
@@ -1008,7 +1008,8 @@ alDraw();
   nav.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const t=$('mode').querySelector('button[data-v="'+b.dataset.v+'"]');if(t)t.click();});
   $('mode').addEventListener('click',()=>setTimeout(sync,0));
   let ctlVisible=true;
-  const upd=()=>{const on=$('out').style.display!=='none'&&!ctlVisible;nav.classList.toggle('show',on);document.body.classList.toggle('hasnav',$('out').style.display!=='none');};
+  const upd=()=>{const on=$('out').style.display!=='none'; // 위 큰 메뉴는 숨겼으니 아래 메뉴는 늘 보임
+nav.classList.toggle('show',on);document.body.classList.toggle('hasnav',$('out').style.display!=='none');};
   if('IntersectionObserver' in window){new IntersectionObserver(es=>{ctlVisible=es[0].isIntersecting;upd();},{threshold:0}).observe($('ctl'));}
   const _show3=show;show=function(){const r=_show3.apply(this,arguments);sync();upd();return r;};
   sync();
@@ -2138,17 +2139,21 @@ const TART={exam:[['seodang','chaek'],['gamchal']],jobget:[['daejang','hojak'],[
       localStorage.setItem('hongmyeongguk.yeogo',JSON.stringify({d:I.y+'-'+P(I.m)+'-'+P(I.d),list:pr.filter(x=>x.c.a).map(x=>({s:iso(x.c.a),e:iso(x.c.b),txt:x.n+' — '+x.c.lab+', '+x.w}))}));}catch(e){}
     heroData={k:A[0],nick,punch,line:L[0].replace(/<[^>]+>/g,''),name:r.input.name||'',Y};
     try{pastL=pastList();}catch(e){pastL=[];}
-    return (r.input&&r.input.noTime?'<p class="noTimeW">⏰ 태어난 시를 몰라 낮 12시로 봤네. 태어난 <b>시에 따라 풀이가 많이 달라지니</b>, 시를 알면 훨씬 정확해지네.</p>':'')+'<p class="hPunch">'+punch.replace(/^자네,/,jane()+',')+'</p>'+CORE3+pastHtml()+'<p class="hTitle"><small>'+Y+'년, '+jane()+'는</small><b>'+nick+'</b><small>일세.</small></p>'+
+    return (r.input&&r.input.noTime?'<p class="noTimeW">⏰ 태어난 시를 몰라 낮 12시로 봤네. 태어난 <b>시에 따라 풀이가 많이 달라지니</b>, 시를 알면 훨씬 정확해지네.</p>':'')+'<p class="hPunch">'+punch.replace(/^자네,/,jane()+',')+'</p>'+CORE3+pastHtml()+HMENU+'<div class="hMore"><button type="button" class="pgBack">← 처음 화면으로</button><p class="hTitle"><small>'+Y+'년, '+jane()+'는</small><b>'+nick+'</b><small>일세.</small></p>'+
       L.map(x=>'<p class="hLine">'+x+'</p>').join('')+(window.__mrLine&&window.__mrLine()?'<p class="hLine mrL">'+window.__mrLine()+'</p>':'')+artFig(A[0])+
       (pr.length?'<div class="yeogo"><p class="ygH">도깨비 방망이<small>뚝딱, 복이 나오는 달</small></p>'+pr.map(x=>'<p class="ygI"><b>'+x.n+'</b><span>'+x.c.lab+'<br><small>'+x.w+'</small></span>'+dday(x.c)+'</p>').join('')+'<p class="ygN">그 달이 오면 아침 알림으로 일러 주겠네. (알림을 켜 두게)</p></div>':'')+
 
-      '<details class="moreBox"><summary>🎁 더 보기 <small>오늘의 방망이 · 도깨비 부적 · 카톡 보내기</small></summary>'+
+      '<div class="moreBox">'+
       bokHtml()+'<div class="bjWrap"><button type="button" class="bjGo">🧧 나만의 도깨비 부적 받기</button><div class="bjOut"></div></div>'+
-      '<div class="hBtns"><button type="button" class="heroShare">이 풀이 카톡으로 보내기</button><button type="button" class="withGo">💌 친구한테 궁합 링크 보내기</button></div></details>';}
+      '<div class="hBtns"><button type="button" class="heroShare">이 풀이 카톡으로 보내기</button><button type="button" class="withGo">💌 친구한테 궁합 링크 보내기</button></div></div></div>';}
   // 핵심 세 가지를 맨 앞에: 오늘 운세 · 올해 운세 · 도깨비에게 묻기(나머지는 '더 보기'와 아래 메뉴로)
+  // 첫 화면은 단순하게: 나머지는 눌러서 들어가는 화면(body.pgQa = 궁금한 것 목록, body.pgMore = 올해 이름·방망이·부적)
+  const HMENU='<div class="hMenu"><button type="button" data-p="pgQa">🙋 궁금한 것 골라 보기 <b>›</b></button><button type="button" data-p="pgMore">🎁 올해 이름 · 방망이 · 부적 <b>›</b></button></div>';
+  window.__pg=function(p){const B=document.body;B.classList.remove('pgQa','pgMore');if(p)B.classList.add(p);window.scrollTo(0,0);};
+  document.addEventListener('click',e=>{const m=e.target.closest('.hMenu button');if(m){window.__pg(m.dataset.p);return;}if(e.target.closest('.pgBack'))window.__pg(null);});
   const CORE3='<div class="core3"><button type="button" data-c="il"><i>☀️</i><b>오늘 운세</b><small>오늘 하루 한 줄</small></button><button type="button" data-c="sin"><i>🎊</i><b>올해 운세</b><small>좋은 달·조심할 달</small></button><button type="button" data-c="ask"><i>👹</i><b>도깨비에게 묻기</b><small>궁금한 걸 바로</small></button></div>';
   document.addEventListener('click',e=>{const b=e.target.closest('.core3 button');if(!b||!base)return;const c=b.dataset.c;
-    if(c==='ask'){const i=document.querySelector('.qaI[data-k=ask]');if(i&&!i.classList.contains('open'))i.querySelector('.qaQ').click();setTimeout(()=>{const q=$('askQ');if(q){q.scrollIntoView({behavior:'smooth',block:'center'});setTimeout(()=>q.focus({preventScroll:true}),350);}},150);return;}
+    if(c==='ask'){window.__pg('pgQa');const i=document.querySelector('.qaI[data-k=ask]');if(i&&!i.classList.contains('open'))i.querySelector('.qaQ').click();setTimeout(()=>{const q=$('askQ');if(q){q.scrollIntoView({behavior:'smooth',block:'center'});setTimeout(()=>q.focus({preventScroll:true}),350);}},150);return;}
     if(c==='il'){const n=new Date(),P=v=>String(v).padStart(2,'0');$('ild').value=n.getFullYear()+'-'+P(n.getMonth()+1)+'-'+P(n.getDate());}
     const m=$('mode').querySelector('button[data-v="'+c+'"]');if(m)m.click();
     setTimeout(()=>{const h=[...document.querySelectorAll('#out h2')].find(x=>x.offsetParent);(h||$('out')).scrollIntoView({behavior:'smooth',block:'start'});},250);});

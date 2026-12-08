@@ -42,7 +42,7 @@
 - 계산을 일부러 바꿨고 화면과 다시 맞췄을 때만 `node tests/make-fixture.js`로 기준값 갱신
 
 ## 핵심 3가지·스토어
-- 첫 화면은 핵심 세 버튼 `CORE3`(오늘 운세·올해 운세·도깨비에게 묻기, `.core3`)이 맨 앞, 방망이·부적·카톡 보내기는 `<details class="moreBox">` '🎁 더 보기' 안에 접어 둠
+- **단순한 구조(사용자 요청)**: 첫 화면은 첫마디·핵심 세 버튼 `CORE3`(오늘 운세·올해 운세·도깨비에게 묻기)·지난 일 한 줄·들어가는 버튼 두 개 `HMENU`만. '🙋 궁금한 것 골라 보기' → `body.pgQa`(질문 목록 #qaCard만), '🎁 올해 이름·방망이·부적' → `body.pgMore`(`.hMore`: 올해 이름·줄·그림·예고·방망이·부적·카톡), `← 처음 화면으로` `.pgBack`, `window.__pg(p)`. 위의 큰 메뉴 칸 `#mode`는 숨김(아래 메뉴줄이 늘 보임, 올해/오늘 `.fortSeg`는 남김). 다른 화면은 본문 + `#subMenu` 버튼(도깨비에게 묻기 `pgAsk`·운명 지도 `pgMap`·알림 `pgAlarm`)으로 들어가고 `.pgB2` ← 돌아가기. 올해 운세엔 오늘 카드 `todayOut` 안 붙임. 테스트는 `__pg`로 열고 `#mode`는 evaluate로 누름
 - 개인정보 처리방침 `www/privacy.html`(https://shtelpjh2000-lgtm.github.io/saju/privacy.html), 질문 목록 아래 안내에 링크. 스토어 화면 사진 `store/screenshots/1_입력~6_도깨비부적.png`(1080×2160). 구글 결제는 Play Console 개발자 계정 뒤에 `window.__pay`에 붙임
 
 ## 배포

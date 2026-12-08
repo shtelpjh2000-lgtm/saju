@@ -15,7 +15,7 @@ const url = 'file://' + require('path').resolve(__dirname, '../www/index.html');
   // 사람 끌기: 지난 일 맞히기·오늘의 방망이·부적·가족 서열·궁합 링크
   for (const c of ['.hPast', '.bokGo', '.bokHow', '.bjGo', '.withGo']) if (!(await pg.$('#heroCard ' + c))) errs.push('첫 화면 카드에 없음: ' + c);
   if (!(await pg.$('#heroCard .core3 button[data-c=ask]'))) errs.push('핵심 세 가지 버튼 없음');
-  await pg.evaluate(() => document.querySelectorAll('#heroCard details.moreBox').forEach(d => d.open = true));
+  await pg.evaluate(() => window.__pg('pgMore'));
   await pg.click('#heroCard .bokGo'); await pg.waitForTimeout(700); if (!(await pg.$('#heroCard .bokRes'))) errs.push('오늘의 방망이 결과 안 나옴');
   await pg.click('#heroCard .bjGo'); await pg.waitForTimeout(200); await pg.click('#heroCard .bjPick'); for (let i = 0; i < 16 && !(await pg.$('#heroCard .bjImg')); i++) await pg.waitForTimeout(500); if (!(await pg.$('#heroCard .bjImg'))) errs.push('부적 그림 안 나옴');
   if (!(await pg.$('#heroCard .bjWall'))) errs.push('바로 배경화면 버튼 없음'); else { await pg.click('#heroCard .bjWall'); await pg.waitForTimeout(300); if (!/배경화면/.test(await pg.evaluate(() => document.querySelector('#heroCard .bjWallMsg').innerText))) errs.push('배경화면 안내가 안 나옴'); }
@@ -29,6 +29,7 @@ const url = 'file://' + require('path').resolve(__dirname, '../www/index.html');
   { const h = await pg.evaluate(() => document.getElementById('heroCard').innerText); if (/[宮世鬼]|行年|신수국/.test(h)) errs.push('첫 화면에 어려운 용어가 남음'); if (!/있었을 걸세/.test(h)) errs.push('지난 일 맞히기 없음'); }
   if (!(await pg.$('details.optIn #mar'))) errs.push('결혼·자녀·하는 일 선택 칸 없음');
   // 직업: 실제 직업 이름이 나와야 함
+  await pg.evaluate(() => window.__pg('pgQa'));
   { await pg.click('.qaI[data-k=job] .qaQ'); await pg.waitForTimeout(300); const t = await pg.evaluate(() => document.querySelector('.qaI[data-k=job] .qaA').innerText); if (!/공무원|교사|요리사|사업가|프리랜서/.test(t)) errs.push('직업 이름이 안 나옴'); }
   // 사주 명리로 한 번 더·집과 터·가족 관계
   for (const [k, w] of [['sum', /에 태어났고/], ['lucky', /복이 되네/], ['home', /방위|이사운/], ['family', /어머니|형제/]]) { await pg.click('.qaI[data-k=' + k + '] .qaQ'); await pg.waitForTimeout(300); const t = await pg.evaluate(k => document.querySelector('.qaI[data-k=' + k + '] .qaA').innerText, k); if (!w.test(t)) errs.push(k + ' 대답 이상: ' + t.slice(0, 50)); }
@@ -71,7 +72,7 @@ const url = 'file://' + require('path').resolve(__dirname, '../www/index.html');
       const w = await pg.evaluate(() => { const p = [...document.querySelectorAll('#askOut .cur p')].find(x => /왜냐면/.test(x.innerText)); return p ? p.innerText : ''; });
       if (w && seen[w]) errs.push('주제 ' + t + '·' + seen[w] + ' 대답이 같음'); if (w) seen[w] = t;
       if (t === 'biz' && /딱 맞|잘 맞는 편|석 달만/.test(await pg.evaluate(() => document.querySelector('#askOut .cur').innerText))) errs.push('사업 주제가 직업 적합도로 답함'); } }
-  for (const v of ['sin', 'gh', 'jm', 'dm', 'won']) { await pg.click('#mode button[data-v=' + v + ']'); await pg.waitForTimeout(800);
+  for (const v of ['sin', 'gh', 'jm', 'dm', 'won']) { await pg.evaluate(v => document.querySelector('#mode button[data-v=' + v + ']').click(), v); await pg.waitForTimeout(800);
     if (v === 'jm') { if (!(await pg.$('#jmIntroOv #jmStart'))) errs.push('작명 설명 화면 안 나옴'); else { await pg.click('#jmStart'); await pg.waitForTimeout(300); if (await pg.$('#jmIntroOv')) errs.push('작명 설명 화면이 안 닫힘'); } } }
   // 언제나 보이는 '처음으로' 단추와 '시 모름' 단추
   if (!(await pg.evaluate(() => { const h = document.getElementById('homeBtn'), n = document.getElementById('tUnknown'); return h && getComputedStyle(h).display !== 'none' && n; }))) errs.push('처음으로·시 모름 단추 없음');

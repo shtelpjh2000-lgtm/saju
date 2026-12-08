@@ -7,7 +7,7 @@
   who.querySelector('button').addEventListener('click',()=>{B.classList.add('formOpen');$('form').scrollIntoView({behavior:'smooth',block:'start'});});
   $('go').addEventListener('click',()=>setTimeout(()=>{if(base)B.classList.remove('formOpen');},0));
   const card=document.createElement('div');card.className='card';card.id='qaCard';
-  card.innerHTML='<h2 class="qaH"><img class="dkIco" src="img/dokkaebi.jpg" alt=""> 무엇이 궁금한가?</h2><p class="qaSub">궁금한 걸 누르면 바로 아래에 풀어 주겠네. 다시 누르면 닫혀.</p><div id="qaList"></div><p class="note qaNote">※ 전통 역학 원리로 본 재미·참고용 풀이예요. 건강·돈·법률 같은 중요한 결정은 꼭 전문가와 상의하세요.<br>도깨비 그림: 국립중앙박물관 소장 백제 산수귀문전(공공누리 제1유형) · 부적 띠 그림: OpenMoji(CC BY-SA 4.0) · <a href="privacy.html" target="_blank">개인정보 처리방침</a></p>';
+  card.innerHTML='<button type="button" class="pgBack">← 처음 화면으로</button><h2 class="qaH"><img class="dkIco" src="img/dokkaebi.jpg" alt=""> 무엇이 궁금한가?</h2><p class="qaSub">궁금한 걸 누르면 바로 아래에 풀어 주겠네. 다시 누르면 닫혀.</p><div id="qaList"></div><p class="note qaNote">※ 전통 역학 원리로 본 재미·참고용 풀이예요. 건강·돈·법률 같은 중요한 결정은 꼭 전문가와 상의하세요.<br>도깨비 그림: 국립중앙박물관 소장 백제 산수귀문전(공공누리 제1유형) · 부적 띠 그림: OpenMoji(CC BY-SA 4.0) · <a href="privacy.html" target="_blank">개인정보 처리방침</a></p>';
   $('ctl').insertAdjacentElement('afterend',card);
   const hero=document.createElement('div');hero.className='card';hero.id='heroCard';who.insertAdjacentElement('afterend',hero);let heroOf=null;
   const sec=k=>[...$('reading').querySelectorAll('[data-sec="'+k+'"]')].filter(e=>!e.matches('p.note'));
@@ -81,10 +81,21 @@
     B.classList.toggle('qaOn',on);
     // 운세(올해·오늘) 화면: 운세 풀이가 먼저, 도깨비와 이야기하는 칸은 그 아래
     {const ac=$('askCard');if(ac&&!on){if(mode==='sin'||mode==='il'){if(ac.previousElementSibling!==$('reading'))$('reading').after(ac);}else if(ac.nextElementSibling!==$('menuCard'))$('menuCard').before(ac);}}
+    if(!on||heroOf!==base)B.classList.remove('pgQa','pgMore');
     if(on&&base&&heroOf!==base&&window.__heroHtml){heroOf=base;hero.innerHTML=window.__heroHtml();}
     const pb=document.querySelector('.proBar');if(pb){const dst=on?card:$('menuCard');if(pb.parentNode!==dst)dst.appendChild(pb);}
     if(on&&open){const k=open;restore();fill(k);}
   }
+  // 다른 화면도 단순하게: 본문만 보이고 도깨비 묻기·운명 지도·알림은 눌러서 들어가는 화면(body.pgAsk/pgMap/pgAlarm)
+  const SUB=[['askCard','pgAsk','👹 도깨비에게 묻기'],['mapCard','pgMap','🔮 운명 지도 (구궁도)'],['alarmCard','pgAlarm','🔔 매일 아침 알림 받기']];
+  const subM=document.createElement('div');subM.className='card';subM.id='subMenu';
+  subM.innerHTML='<div class="hMenu">'+SUB.map(x=>'<button type="button" data-p="'+x[1]+'" data-c="'+x[0]+'">'+x[2]+' <b>›</b></button>').join('')+'</div>';
+  $('reading').after(subM);
+  SUB.forEach(x=>{const c=$(x[0]);if(c)c.insertAdjacentHTML('afterbegin','<button type="button" class="pgBack pgB2">← 돌아가기</button>');});
+  const pgAll=['pgAsk','pgMap','pgAlarm'];
+  subM.addEventListener('click',e=>{const m=e.target.closest('button[data-p]');if(!m)return;B.classList.remove(...pgAll);B.classList.add(m.dataset.p);window.scrollTo(0,0);});
+  document.addEventListener('click',e=>{if(e.target.closest('.pgB2')){B.classList.remove(...pgAll);setTimeout(()=>subM.scrollIntoView({block:'center'}),0);}});
+  $('mode').addEventListener('click',()=>B.classList.remove(...pgAll));
   const _sh=show;show=function(){const r=_sh.apply(this,arguments);try{apply();}catch(e){console.error(e);}return r;};
   $('mode').addEventListener('click',()=>setTimeout(apply,0));
   document.querySelector('.proBar button').addEventListener('click',()=>setTimeout(apply,0));

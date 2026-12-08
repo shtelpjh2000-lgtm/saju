@@ -400,3 +400,24 @@ body.jiOpen{overflow:hidden}body.jiOpen #homeBtn,body.jiOpen .bnav{display:none!
 .moreBox>summary small{display:block;font-size:13px;font-weight:600;color:#b08a5a;margin-top:2px}
 .moreBox[open]>summary{border-bottom:1px dashed #f1c27d}
 .core3 small{color:#fff}
+/* 첫 화면 단순하게: 핵심 + 지난 일 + 들어가는 버튼 두 개. 나머지는 들어가면 나오는 화면 */
+.hMenu{display:flex;flex-direction:column;gap:8px;margin:14px 0 2px}
+.hMenu button{display:flex;justify-content:space-between;align-items:center;width:100%;padding:13px 16px;border:1px solid #f3d3e6;border-radius:14px;background:#fff;font:inherit;font-size:16px;font-weight:700;color:#5b3a8c;text-align:left}
+.hMenu button b{color:var(--pink);font-size:20px}
+.pgBack{display:none;margin:0 0 12px;padding:8px 14px;border:0;border-radius:20px;background:#f5ecfb;color:#6b3fa0;font:inherit;font-weight:700;font-size:15px}
+#heroCard .hMore{display:none}
+body.qaOn #ctl,body.qaOn #qaCard{display:none}
+body.qaOn.pgQa #qaCard{display:block}
+body.qaOn.pgQa #heroCard{display:none}
+body.qaOn.pgMore #heroCard .hMore{display:block}
+body.qaOn.pgMore #heroCard>:not(.hMore){display:none}
+body.pgQa .pgBack:not(.pgB2),body.pgMore .pgBack:not(.pgB2){display:inline-block}
+body.qaOn #qaCard .pgBack{float:none}
+/* 다른 화면: 위의 큰 메뉴 칸은 아래 메뉴줄과 겹치니 숨김, 본문 + 들어가는 버튼만 */
+#ctl .modeWrap>.pickQ,#ctl #mode{display:none!important}
+#subMenu{display:none}
+body:not(.qaOn) #subMenu{display:block}
+body:not(.qaOn) #askCard,body:not(.qaOn) #mapCard,body:not(.qaOn) #alarmCard{display:none!important}
+body.pgAsk:not(.qaOn) #askCard,body.pgMap:not(.qaOn) #mapCard,body.pgAlarm:not(.qaOn) #alarmCard{display:block!important}
+body.pgAsk:not(.qaOn) #out>:not(#askCard):not(#whoBar),body.pgMap:not(.qaOn) #out>:not(#mapCard):not(#whoBar),body.pgAlarm:not(.qaOn) #out>:not(#alarmCard):not(#whoBar){display:none!important}
+body.pgAsk .pgB2,body.pgMap .pgB2,body.pgAlarm .pgB2{display:inline-block}
