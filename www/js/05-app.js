@@ -1528,7 +1528,21 @@ nav.classList.toggle('show',on);document.body.classList.toggle('hasnav',$('out')
   ];
   const CAT=['⭐ 많이 꾸는 꿈','🏠 집 꿈','👥 사람 꿈','🛎️ 손님 꿈'];
   const G=[['🌧️ 조심하면 좋은 꿈','g0'],['🌤️ 상황에 따라 다른 꿈','g1'],['🌈 길몽','g3']];
-  let cur=-1,q='';
+  let cur=-1,q='',aiQ='';const aiDone={};
+  // AI 꿈풀이: 어떤 꿈이든 그대로 써서 물으면 AI 도깨비가 풀어 줌(전통 해몽 목록에서 비슷한 꿈 + 그 사람 올해 운을 같이 줌)
+  const DSYS=['너는 한국 전통 도깨비 "방망이 도깨비"다. 사주 앱의 꿈해몽 칸에서 사용자가 꾼 꿈을 풀어 준다.',
+    '말투: 친근한 하게체("~일세", "~하게", "~네").',
+    '반드시 지킬 것:',
+    '1) 한국 전통 해몽을 바탕으로 푼다. [자료].전통해몽참고에 비슷한 꿈이 있으면 그 뜻과 같은 방향으로 풀고, 없으면 꿈에 나온 것(동물·물건·사람·행동·색·기분)을 전통 해몽으로 하나씩 짚는다.',
+    '2) 꿈속 기분이 중요하다. 기분이 좋았으면 좋은 쪽, 무섭고 불쾌했으면 조심하는 쪽으로 본다. 기분을 안 썼으면 둘 다 짧게 말한다.',
+    '3) [자료].사람이 있으면 그 사람의 올해 운과 한 문장만 맞물려 말한다(예: 올해 돈 운이 좋은 편이라 이 꿈이 더 반갑네). 날짜·달·점수는 지어내지 마라.',
+    '4) 겁주지 마라. 죽음·사고·병 꿈도 전통 해몽의 좋은 뜻이 있으면 먼저 말하고, 조심할 점은 "이렇게 하면 된다"로 끝낸다. 건강이 걱정되는 꿈이면 몸을 살피라고만 짧게 말한다. 로또 번호나 큰돈 투자를 권하지 마라.',
+    '5) 쉬운 생활 말로. 宮·世·용신·십성 같은 사주 용어를 쓰지 마라.',
+    '6) 짧게 4~6줄. 형식(각 줄 맨 앞 표시): 첫 줄 결론(**굵게**, 길몽/좋은 꿈/조심하면 좋은 꿈 중 무엇인지와 한마디) / "🔮 " 꿈의 뜻 한두 문장 / "🔄 " 반대로 볼 때(꿈속 상황이 달랐다면) 한 문장 / "🍀 " 자네 올해 운과 맞물려 한 문장([자료].사람이 있을 때만) / "💡 " 오늘 해 볼 한 가지.',
+    '7) 마크다운 제목·목록 기호·표는 쓰지 말고, 굵게(**)만 쓴다.'].join('\n');
+  const AIq=()=>window.__ai&&window.__ai.on();
+  function aiFactsD(text){const m=find(text).slice(0,2).map(i=>({이름:D[i].n,종류:['조심하면 좋은 꿈','상황에 따라 다른 꿈','길몽'][D[i].g],풀이:D[i].t,반대로:D[i].v,한가지:D[i].tip}));
+    return {꿈:text,전통해몽참고:m,사람:window.__aiBase?window.__aiBase():null};}
   function find(text){const t=text.replace(/\s+/g,' ').trim();if(!t)return [];
     return D.map((d,i)=>[i,d.kw.reduce((s,k)=>s+(t.includes(k)?k.length:0),0)+(t.includes(d.n.replace(/ 꿈$/,''))?1:0)]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).map(x=>x[0]);}
   function view(d){return '<div class="dmRes"><div class="dmHead"><span>'+d.e+'</span><div><b>'+d.n+'</b><i class="jmG '+G[d.g][1]+'">'+G[d.g][0]+'</i></div></div>'+
@@ -1537,15 +1551,21 @@ nav.classList.toggle('show',on);document.body.classList.toggle('hasnav',$('out')
     ['typecard','fourcard','mapCard'].forEach(id=>{const el=$(id);if(el)el.style.display='none';});
     const R=$('reading');
     let h='<h2>🌙 꿈해몽</h2><p class="jmSub">많이 꾸는 꿈과 집·사람·손님 꿈 '+D.length+'가지예요. 누르면 바로 풀이가 나와요.</p>';
-    h+='<div class="askFree"><input id="dmQ" placeholder="꿈 내용 쓰기 · 예: 돼지가 집에 들어왔어요" aria-label="꿈 내용" value="'+q.replace(/"/g,'&quot;')+'"><button type="button" id="dmGo">찾기</button></div>';
+    const ai=AIq();
+    h+='<div class="askFree"><input id="dmQ" placeholder="'+(ai?'꾼 꿈을 그대로 쓰기 · 예: 돌아가신 할머니가 금반지를 주셨어요':'꿈 내용 쓰기 · 예: 돼지가 집에 들어왔어요')+'" aria-label="꿈 내용" value="'+q.replace(/"/g,'&quot;')+'"><button type="button" id="dmGo">'+(ai?'풀기':'찾기')+'</button></div>';
+    if(ai)h+='<p class="aiMsg dmAiMsg">🤖 AI 도깨비가 어떤 꿈이든 풀어 주네. 꿈속 기분도 같이 쓰면 더 잘 맞아. · '+window.__ai.usageTxt()+'</p>';
     h+=CAT.map((c,ci)=>'<p class="dmCat">'+c+'</p><div class="dmGrid">'+D.map((d,i)=>[d,i]).filter(([d])=>(d.c||0)===ci).map(([d,i])=>'<button type="button" class="dmChip'+(i===cur?' on':'')+'" data-i="'+i+'"><span>'+d.e+'</span>'+d.n.replace(/ 꿈$/,'')+'</button>').join('')+'</div>').join('');
     h+='<div id="dmOut">';
-    if(q&&cur<0)h+='<p class="note">"'+q.replace(/</g,'&lt;')+'"에 맞는 꿈을 찾지 못했어요. 꿈에 나온 동물이나 물건, 행동을 한 단어로 써 보세요. (예: 뱀, 불, 떨어지는)</p>';
-    if(cur>=0)h+=view(D[cur]);
+    const useAi=ai&&q&&aiQ===q;
+    if(useAi){h+='<div class="bub me">'+q.replace(/</g,'&lt;')+'</div><div class="aiAns dmAi" id="dmAi">'+(aiDone[q]||'<p class="aiWait">🤖 도깨비가 꿈을 풀어 보는 중… 뚝딱</p>')+'</div>';
+      if(cur>=0)h+='<details class="askMore aiOld"><summary>📋 예전 방식 풀이 보기(비교)</summary>'+view(D[cur])+'</details>';else h+='<details class="askMore aiOld"><summary>📋 예전 방식 풀이</summary><p class="note">정해 둔 꿈 목록에는 비슷한 꿈이 없었어요. 꿈에 나온 동물이나 물건을 한 단어로 써 보세요. (예: 뱀, 불, 떨어지는)</p></details>';}
+    else{if(q&&cur<0)h+='<p class="note">"'+q.replace(/</g,'&lt;')+'"에 맞는 꿈을 찾지 못했어요. 꿈에 나온 동물이나 물건, 행동을 한 단어로 써 보세요. (예: 뱀, 불, 떨어지는)</p>';
+      if(cur>=0)h+=view(D[cur]);}
     h+='</div><p class="note">꿈해몽은 전통 해몽을 바탕으로 한 참고용 풀이예요. 같은 꿈이라도 꿈속 기분이 좋았으면 좋은 쪽으로, 무섭고 불쾌했으면 조심하는 쪽으로 보면 돼요.</p>';
     R.innerHTML=h;
     R.querySelectorAll('.dmChip').forEach(b=>b.addEventListener('click',()=>{cur=+b.dataset.i;q='';renderDream();setTimeout(()=>$('dmOut').scrollIntoView({behavior:'smooth',block:'start'}),40);}));
-    const go=()=>{q=$('dmQ').value.trim();const r=find(q);cur=r.length?r[0]:-1;renderDream();setTimeout(()=>$('dmOut').scrollIntoView({behavior:'smooth',block:'start'}),40);};
+    const go=()=>{q=$('dmQ').value.trim();const r=find(q);cur=r.length?r[0]:-1;aiQ=AIq()&&q?q:'';renderDream();setTimeout(()=>$('dmOut').scrollIntoView({behavior:'smooth',block:'start'}),40);
+      if(aiQ&&!aiDone[q]){const myQ=q;window.__ai.ask(myQ,aiFactsD(myQ),'dmAi',html=>{aiDone[myQ]=html;},{sys:DSYS,noHist:true,tag:'자료',qtag:'꾼 꿈'});}};
     $('dmGo').addEventListener('click',go);$('dmQ').addEventListener('keydown',e=>{if(e.key==='Enter')go();});
   };
   const _showD=show;show=function(){const r=_showD.apply(this,arguments);if(mode==='dm'){['typecard','fourcard','mapCard'].forEach(id=>{const el=$(id);if(el)el.style.display='none';});}return r;};
@@ -2620,6 +2640,10 @@ const TART={exam:[['seodang','chaek'],['gamchal']],jobget:[['daejang','hojak'],[
       앞으로5년:runs,['올해('+Y0+')']:yr(Y0),['내년('+(Y0+1)+')']:yr(Y0+1),
       이번질문:{주제:D.n,연도:K.Y,판정:G[gi],좋은달:K.bestC||'',쉬어갈달:K.qm?'':(K.badC||[])[0]||'',좋은날:(K.bestDays||[]).slice(0,2).map(lab),좋은방향:K.dir||[],피할방향:K.badDir||[],짚은달:K.qm?{달:K.qm.m+'월',기운:K.qm.v>=0.8?'좋음':K.qm.v<=-0.4?'약함':'보통'}:null,삼재:K.sam?{지금삼재:K.sam.k>=0,끝나는해:K.sam.end,다음삼재:K.sam.next&&K.sam.next<=Y0+5?K.sam.next:null}:null},
       행운:m?{색:m.color,방향:m.dir,모자란기운:m.need&&m.need[0]==='火'?'따뜻함':'시원함'}:{}};}
+  // 다른 화면(꿈해몽)에서 AI에 넘길 그 사람 바탕: 나이·성별·올해 분야별 운
+  window.__aiBase=function(){if(!base)return null;const I=base.input,age=ageNow(base),Y0=new Date().getFullYear(),G=['아주 좋음','좋음','보통','약함'],o={};
+    ['money','promo','love','couple','health','people','exam','move'].forEach(k=>{if(T[k])try{o[T[k].n]=G[grade(scoreOf(k,Y0))];}catch(e){}});
+    return {이름:I.name||'',나이:age,성별:I.sex==='F'?'여자':'남자',['올해('+Y0+') 분야별 운']:o};};
   const AI=(()=>{const KEYK='hongmyeongguk.aikey',ONK='hongmyeongguk.aion',PROXY='';
     // 하루 무료 2번, 그다음은 질문 1번에 엽전 5닢(오늘의 방망이로 모은 엽전)
     const FREE=2,COST=5,USEK='hongmyeongguk.aiuse',BOKK='hongmyeongguk.bok',today=()=>new Date().toDateString();
@@ -2647,18 +2671,18 @@ const TART={exam:[['seodang','chaek'],['gamchal']],jobget:[['daejang','hojak'],[
     function loadLib(){if(window.Anthropic)return Promise.resolve();if(libP)return libP;libP=new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='js/vendor/anthropic.browser.js';sc.onload=ok;sc.onerror=()=>{libP=null;no(new Error('lib'));};document.head.appendChild(sc);});return libP;}
     const esc=x=>String(x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
     const toHtml=txt=>esc(txt).split(/\n+/).map(l=>l.trim()).filter(Boolean).map((l,i)=>{l=l.replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');return /^💡/.test(l)?'<p class="hanSu">'+l.replace(/^💡\s*/,'💡 <b>도깨비의 한 수</b> ')+'</p>':/^🎬/.test(l)?'<p class="scene">'+l+'</p>':'<p'+(i===0?' class="ansV"':'')+'>'+l+'</p>';}).join('');
-    async function ask(q,facts,elId,done){const box=()=>document.getElementById(elId);let txt='';
+    async function ask(q,facts,elId,done,opt){opt=opt||{};const sys=opt.sys||SYS;const box=()=>document.getElementById(elId);let txt='';
       if(!canAsk()){const b=box();if(b){b.innerHTML='<p class="aiErr">🪙 오늘 무료 질문 '+FREE+'번을 다 썼고, 엽전이 '+(COST-coins())+'닢 모자라네. 오늘의 방망이로 엽전을 모으거나 내일 다시 오게(무료 '+FREE+'번이 다시 생기네). 아래 <b>예전 방식 답</b>을 펼쳐 보게.</p>';const old=b.parentNode.querySelector('.aiOld');if(old)old.open=true;}return;}
-      const msgs=hist.slice(-6).concat([{role:'user',content:'[계산 결과]\n'+JSON.stringify(facts)+'\n\n[질문]\n'+q}]);
+      const msgs=(opt.noHist?[]:hist.slice(-6)).concat([{role:'user',content:'['+(opt.tag||'계산 결과')+']\n'+JSON.stringify(facts)+'\n\n['+(opt.qtag||'질문')+']\n'+q}]);
       try{let finalTxt='';
-        if(PROXY){const res=await fetch(PROXY,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({system:SYS,messages:msgs})});if(!res.ok)throw new Error('proxy '+res.status);finalTxt=(await res.json()).text||'';}
+        if(PROXY){const res=await fetch(PROXY,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({system:sys,messages:msgs})});if(!res.ok)throw new Error('proxy '+res.status);finalTxt=(await res.json()).text||'';}
         else{await loadLib();const client=new window.Anthropic({apiKey:get(KEYK),dangerouslyAllowBrowser:true});
           const stream=client.beta.messages.stream({model:'claude-opus-5-5',max_tokens:2000,betas:['server-side-fallback-2026-07-01'],fallbacks:'default',
-            output_config:{effort:'low'},system:[{type:'text',text:SYS,cache_control:{type:'ephemeral'}}],messages:msgs});
+            output_config:{effort:'low'},system:[{type:'text',text:sys,cache_control:{type:'ephemeral'}}],messages:msgs});
           stream.on('text',d=>{txt+=d;const b=box();if(b)b.innerHTML=toHtml(txt);});
           const fin=await stream.finalMessage();if(fin.stop_reason==='refusal')throw new Error('refusal');
           finalTxt=fin.content.filter(c=>c.type==='text').map(c=>c.text).join('');}
-        const paid=charge(),html=toHtml(finalTxt)+'<p class="aiUse">'+(paid==='free'?'🎁 무료 질문 · ':'🪙 엽전 '+COST+'닢 씀 · ')+usageTxt()+'</p>';const b=box();if(b)b.innerHTML=html;const um=document.getElementById('aiMsg');if(um&&AI_ON())um.textContent=usageTxt();hist.push({role:'user',content:q},{role:'assistant',content:finalTxt});done&&done(html);}
+        const paid=charge(),html=toHtml(finalTxt)+'<p class="aiUse">'+(paid==='free'?'🎁 무료 질문 · ':'🪙 엽전 '+COST+'닢 씀 · ')+usageTxt()+'</p>';const b=box();if(b)b.innerHTML=html;const um=document.getElementById('aiMsg');if(um&&AI_ON())um.textContent=usageTxt();if(!opt.noHist)hist.push({role:'user',content:q},{role:'assistant',content:finalTxt});done&&done(html);}
       catch(err){const A=window.Anthropic;let why='AI 도깨비가 지금 대답을 못 하네.';
         if(A&&err instanceof A.AuthenticationError)why='🔑 AI 열쇠가 맞지 않네. 아래 "AI 열쇠"를 다시 넣어 주게.';
         else if(A&&err instanceof A.RateLimitError)why='잠시 질문이 몰렸네. 조금 뒤에 다시 물어 주게.';
