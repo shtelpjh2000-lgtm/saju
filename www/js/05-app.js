@@ -2617,7 +2617,7 @@ const TART={exam:[['seodang','chaek'],['gamchal']],jobget:[['daejang','hojak'],[
     return {이름:I.name||'',나이:age,성별:I.sex==='F'?'여자':'남자',오늘:new Date().toLocaleDateString('ko-KR'),처지:{기혼:!!(cx.married&&!cx.single),일:cx.rest?'쉬는 중/은퇴':'일하는 중'},
       타고난:X?{힘:X.strong==='weak'?'좋은 사람의 도움을 받아 크는 편':'혼자서도 길을 내는 편',성격:strip(X.HL&&X.HL.char),돈체질:X.mType||'',맞는일:jobs,지금흐름:X.curRun?(PL[X.curRun.k]||'')+' 쪽, '+(X.curRun.g>=1?'좋음':X.curRun.g<=-1?'조심':'보통'):''}:{},
       앞으로5년:runs,['올해('+Y0+')']:yr(Y0),['내년('+(Y0+1)+')']:yr(Y0+1),
-      이번질문:{주제:D.n,연도:K.Y,판정:G[gi],좋은달:K.bestC||'',쉬어갈달:(K.badC||[])[0]||'',좋은날:(K.bestDays||[]).slice(0,2).map(lab),좋은방향:K.dir||[],피할방향:K.badDir||[],짚은달:K.qm?{달:K.qm.m+'월',기운:K.qm.v>=0.8?'좋음':K.qm.v<=-0.4?'약함':'보통'}:null,삼재:K.sam?{지금삼재:K.sam.k>=0,끝나는해:K.sam.end,다음삼재:K.sam.next&&K.sam.next<=Y0+5?K.sam.next:null}:null},
+      이번질문:{주제:D.n,연도:K.Y,판정:G[gi],좋은달:K.bestC||'',쉬어갈달:K.qm?'':(K.badC||[])[0]||'',좋은날:(K.bestDays||[]).slice(0,2).map(lab),좋은방향:K.dir||[],피할방향:K.badDir||[],짚은달:K.qm?{달:K.qm.m+'월',기운:K.qm.v>=0.8?'좋음':K.qm.v<=-0.4?'약함':'보통'}:null,삼재:K.sam?{지금삼재:K.sam.k>=0,끝나는해:K.sam.end,다음삼재:K.sam.next&&K.sam.next<=Y0+5?K.sam.next:null}:null},
       행운:m?{색:m.color,방향:m.dir,모자란기운:m.need&&m.need[0]==='火'?'따뜻함':'시원함'}:{}};}
   const AI=(()=>{const KEYK='hongmyeongguk.aikey',ONK='hongmyeongguk.aion',PROXY='';
     // 하루 무료 2번, 그다음은 질문 1번에 엽전 5닢(오늘의 방망이로 모은 엽전)
@@ -2641,7 +2641,8 @@ const TART={exam:[['seodang','chaek'],['gamchal']],jobget:[['daejang','hojak'],[
       '5) 앞뒤가 엇갈리지 않게. 결론과 이유·조언이 같은 방향이어야 한다.',
       '6) 짧게: 4~6줄. 형식(각 줄 맨 앞 표시): 결론 줄(표시 없음) / "🎬 " 이런 일이 생기기 쉽다(생활 장면 한 문장) / "🔍 " 왜 그런지 한 문장(계산 결과를 쉬운 말로) / "📅 " 때(좋은 달·날이 [계산 결과]에 있고 질문에 필요할 때만) / "💡 " 도깨비의 한 수(바로 할 수 있는 일 하나).',
       '7) 겁주지 말고 따뜻하게. 나쁜 운도 "이렇게 하면 넘긴다"로 끝낸다. 건강·법·큰돈은 단정하지 말고 전문가와 함께 보라고 짧게 덧붙인다.',
-      '8) 마크다운 제목·목록 기호·표는 쓰지 말고, 굵게(**)만 쓴다.'].join('\n');
+      '8) 마크다운 제목·목록 기호·표는 쓰지 말고, 굵게(**)만 쓴다.',
+      '9) [계산 결과].이번질문.앱의결론은 같은 앱이 규칙으로 낸 결론이다. 네 결론은 반드시 이것과 같은 방향이어야 한다(된다·충분하다를 어렵다로, 어렵다를 된다로 뒤집지 마라). 판정이 "보통" 이상이면 "가능성 충분·해 볼 만하다" 쪽으로 말하고, 약한 달이 끼어 있어도 결론을 낮추지 말고 "그 달엔 마음만 다잡으면" 정도로만 덧붙인다. 판정이 "약함"일 때만 조심스럽게 말한다.'].join('\n');
     function loadLib(){if(window.Anthropic)return Promise.resolve();if(libP)return libP;libP=new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='js/vendor/anthropic.browser.js';sc.onload=ok;sc.onerror=()=>{libP=null;no(new Error('lib'));};document.head.appendChild(sc);});return libP;}
     const esc=x=>String(x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
     const toHtml=txt=>esc(txt).split(/\n+/).map(l=>l.trim()).filter(Boolean).map((l,i)=>{l=l.replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');return /^💡/.test(l)?'<p class="hanSu">'+l.replace(/^💡\s*/,'💡 <b>도깨비의 한 수</b> ')+'</p>':/^🎬/.test(l)?'<p class="scene">'+l+'</p>':'<p'+(i===0?' class="ansV"':'')+'>'+l+'</p>';}).join('');
@@ -2816,7 +2817,7 @@ const TART={exam:[['seodang','chaek'],['gamchal']],jobget:[['daejang','hojak'],[
     if(AI.on()&&!abQ){const oldAns=softTone(fitProf(ans)),id='ai'+Date.now();
       curHtml='<div class="bub me">'+escH(lastQ)+'</div><div class="bub dk"><span class="av"></span><div><div class="aiAns" id="'+id+'"><p class="aiWait">🤖 도깨비가 생각하는 중… 뚝딱</p></div>'+
         '<details class="askMore aiOld"><summary>📋 예전 방식 답 보기(비교)</summary>'+oldAns+'</details><details class="askMore"><summary>📜 자세한 풀이 보기</summary>'+hage(softTone(fitProf(h)))+'</details>'+follow(t,D)+'</div></div>';
-      showAll();const myHtml=curHtml;AI.ask(lastQ,aiFacts(t,D,gi,K),id,html=>{if(curHtml===myHtml){curHtml=curHtml.replace(/<div class="aiAns" id="[^"]+">[\s\S]*?<\/div><details class="askMore aiOld">/,'<div class="aiAns">'+html+'</div><details class="askMore aiOld">');}});return;}
+      showAll();const myHtml=curHtml;const fx=aiFacts(t,D,gi,K);fx.이번질문.앱의결론=(oldAns.match(/<p[^>]*>[\s\S]*?<\/p>/g)||[]).slice(0,3).map(x=>x.replace(/<[^>]+>/g,'').trim()).filter(Boolean).join(' / ').slice(0,300);AI.ask(lastQ,fx,id,html=>{if(curHtml===myHtml){curHtml=curHtml.replace(/<div class="aiAns" id="[^"]+">[\s\S]*?<\/div><details class="askMore aiOld">/,'<div class="aiAns">'+html+'</div><details class="askMore aiOld">');}});return;}
     showAll();
   }
   // 화면
