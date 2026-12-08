@@ -673,7 +673,8 @@ $('save').addEventListener('click',()=>{if(!cur)return;const I=cur.input,p=v=>St
 
 // ── 언제나 보이는 '처음으로' 단추: 생일 입력 화면으로 ──
 (function(){const hb=document.createElement('button');hb.type='button';hb.id='homeBtn';hb.textContent='🏠 처음으로';document.body.appendChild(hb);
-  hb.addEventListener('click',()=>{document.body.classList.remove('pgQa','pgMore');const b=$('mode')&&$('mode').querySelector('button[data-v="won"]');if(b&&mode!=='won')b.click();document.body.classList.add('formOpen');window.scrollTo({top:0,behavior:'smooth'});});})();
+  hb.addEventListener('click',()=>{document.body.classList.remove('pgQa','pgMore');const b=$('mode')&&$('mode').querySelector('button[data-v="won"]');if(b&&mode!=='won')b.click();if(base)document.body.classList.remove('formOpen');else document.body.classList.add('formOpen'); // 사주를 넣었으면 입력 칸 없이 첫 화면(핵심 3가지)으로
+window.scrollTo({top:0,behavior:'smooth'});});})();
 // ── 매일 일진 알림 (앱으로 설치했을 때 동작) ──
 const AL_KEY='hongmyeongguk.alarm';
 const LN=(()=>{try{const C=window.Capacitor;if(!C||!(C.isNativePlatform&&C.isNativePlatform()))return null;return (C.Plugins&&C.Plugins.LocalNotifications)||(C.registerPlugin&&C.registerPlugin('LocalNotifications'))||null;}catch(e){return null;}})();
