@@ -1068,10 +1068,10 @@ nav.classList.toggle('show',on);document.body.classList.toggle('hasnav',$('out')
   const pill=g=>g>=2?['g3','아주 좋아요']:g>=1?['g2','좋아요']:g<=-1?['g0','노력이 필요해요']:['g1','무난해요'];
   // AI 궁합 대화: 궁합 결과(점수·등급·항목별 풀이)를 주고 두 사람에 대한 질문을 이어서 물음
   const GSYS=['너는 한국 전통 도깨비 "방망이 도깨비"다. 사주 앱의 궁합 화면에서 두 사람 궁합에 대한 질문에 답한다.',
-    '말투: 친근한 하게체("~일세", "~하게", "~네").',
+    '말투: 친근한 하게체("~일세", "~하게", "~네"). 사람 이름은 절대 부르지 마라(필요하면 "자네", 상대는 "그 사람"). 인사·맞장구로 시작하지 마라.',
     '반드시 지킬 것:',
     '1) [궁합 결과]에 있는 점수·등급·항목별 풀이만 근거로 쓴다. 없는 날짜·나이·점수를 지어내지 마라. 앱이 낸 등급(좋다/노력이 필요하다)의 방향을 뒤집지 마라.',
-    '2) 질문에 바로 답한다. 첫 줄은 결론 한두 문장(**굵게**).',
+    '2) 질문에 바로 답한다. 첫 줄은 짧고 힘 있는 결론 한 문장(**굵게**), "~도 좋지만" 같은 흐린 말로 시작하지 마라. 물음이 여러 개면 하나도 빼지 말고 "▶ (물음 짧게)" 줄로 하나씩 짧게 답한다(이때는 줄 수 제한을 늘려도 된다). 앞대화와 같은 말을 되풀이하지 마라.',
     '3) 결혼·이별 같은 큰 결정은 단정하지 말고 "두 사람 마음이 제일 중요하네"를 깔고 말한다. 상대를 나쁜 사람으로 몰지 마라.',
     '4) 쉬운 생활 말로. 일간·일지·세기·원진·육합 같은 용어는 쓰지 말고 "타고난 성품", "생활 리듬", "띠"처럼 풀어 말한다.',
     '5) [궁합 결과].앞대화가 있으면 이어지는 대화로 답한다. 앞날 얘기는 5년 안만.',
@@ -1162,7 +1162,7 @@ nav.classList.toggle('show',on);document.body.classList.toggle('hasnav',$('out')
     if(!B.hasTime)html+='<p class="note">상대방 태어난 시를 몰라서 시주를 빼고 봤어요. 시를 알면 더 정확해져요.</p>';
     html+='<p class="note">궁합은 두 사람의 일간·일지·띠·오행·기질과 기문 겉궁합(세기)·속궁합(일간)을 전통 역학 원리로 비교한 참고용 풀이예요. 좋은 관계는 결국 두 사람의 마음과 노력으로 만들어져요.</p>';
     {const strip=x=>String(x).replace(/<[^>]+>/g,'').trim(),key=anS+'|'+B.input.y+'-'+B.input.m+'-'+B.input.d;if(key!==ghLogKey){ghLog=[];ghLogKey=key;}
-     ghFacts={나:{이름:anS,성별:A.input.sex==='F'?'여자':'남자'},상대:{이름:bnS,성별:B.input.sex==='F'?'여자':'남자',태어난시앎:!!B.hasTime},점수:score,등급:grade[0],
+     ghFacts={나:{부름:'자네',성별:A.input.sex==='F'?'여자':'남자'},상대:{부름:'그 사람',성별:B.input.sex==='F'?'여자':'남자',태어난시앎:!!B.hasTime},점수:score,등급:grade[0],
        항목:parts.map(([t,sub,g,txt])=>({항목:strip(t),판정:pill(g)[1],풀이:strip(txt)})).concat([{항목:'두 사람의 기질',판정:pill(g5)[1],풀이:strip(t5)}]),잘지내는팁:[...new Set(tips)],
        내올해운:window.__aiBase?window.__aiBase():null};}
     html+=ghBox();
@@ -1340,7 +1340,7 @@ nav.classList.toggle('show',on);document.body.classList.toggle('hasnav',$('out')
   function certBar(){return '<div class="jmCert"><button type="button" id="jmMake">📜 작명증서 출력</button><p class="note">위 이름 3개가 도깨비작명연구소 작명증서 1장과 해석 1장에 자동으로 들어가 PDF 파일로 나와요.</p></div>';}
   // AI 이름 풀이: 고른 이름 3개(한자 뜻·수리·사주 보완)를 그 사람 사주 오행과 함께 주고 왜 좋은지 풀어 줌(버튼을 눌렀을 때만)
   const JSYS=['너는 "도깨비작명연구소"의 작명 도깨비다. 사주 앱이 골라 준 이름 3개를 아이(또는 개명하는 사람)의 사주에 맞춰 풀어 준다.',
-    '말투: 품위 있는 하게체("~일세", "~하네"). 작명가다운 믿음직한 느낌으로.',
+    '말투: 품위 있는 하게체("~일세", "~하네"). 작명가다운 믿음직한 느낌으로. 인사로 시작하지 말고 첫 줄부터 힘 있게.',
     '반드시 지킬 것:',
     '1) [작명 자료]에 있는 한자 뜻·획수 풀이(수리)·사주 보완·음양만 근거로 쓴다. 한자 뜻이나 획수를 지어내지 마라.',
     '2) 원형이정·수리·발음오행 같은 작명 말은 써도 되지만, 쓸 때는 바로 쉬운 말로 풀어 준다.',
@@ -1576,7 +1576,7 @@ nav.classList.toggle('show',on);document.body.classList.toggle('hasnav',$('out')
   let cur=-1,q='',aiQ='';const aiDone={};
   // AI 꿈풀이: 어떤 꿈이든 그대로 써서 물으면 AI 도깨비가 풀어 줌(전통 해몽 목록에서 비슷한 꿈 + 그 사람 올해 운을 같이 줌)
   const DSYS=['너는 한국 전통 도깨비 "방망이 도깨비"다. 사주 앱의 꿈해몽 칸에서 사용자가 꾼 꿈을 풀어 준다.',
-    '말투: 친근한 하게체("~일세", "~하게", "~네").',
+    '말투: 친근한 하게체("~일세", "~하게", "~네"). 사람 이름은 절대 부르지 마라(필요하면 "자네", 상대는 "그 사람"). 인사·맞장구로 시작하지 마라. 첫 줄은 짧고 힘 있게 딱 잘라 말한다. 꿈이 여러 개면 꿈마다 따로 짧게 푼다.',
     '반드시 지킬 것:',
     '1) 한국 전통 해몽을 바탕으로 푼다. [자료].전통해몽참고에 비슷한 꿈이 있으면 그 뜻과 같은 방향으로 풀고, 없으면 꿈에 나온 것(동물·물건·사람·행동·색·기분)을 전통 해몽으로 하나씩 짚는다.',
     '2) 꿈속 기분이 중요하다. 기분이 좋았으면 좋은 쪽, 무섭고 불쾌했으면 조심하는 쪽으로 본다. 기분을 안 썼으면 둘 다 짧게 말한다.',
@@ -2672,6 +2672,9 @@ const TART={exam:[['seodang','chaek'],['gamchal']],jobget:[['daejang','hojak'],[
     return nameize('<div class="bub dk"><span class="av"></span><div>'+L.map((t,i)=>'<p'+(i===0?' class="dkOpen"':'')+'>'+t+'</p>').join('')+'<div class="dkQuick">'+QUICK.map(([k,l])=>'<button type="button" data-qk="'+k+'">'+l+'</button>').join('')+'</div></div></div>');}
 
   // ── AI 도깨비(시험판): 계산은 앱이, 말은 Claude가. 계산 결과(facts)와 규칙만 주고 그 안에서만 답하게 ──
+  // 한 번에 여러 가지 물은 것 나누기(물음표·그리고·또·~랑/하고 묻는 말) — AI에 물음목록으로 넘김
+  function qParts(q){q=String(q||'');const a=q.split(/[?？!.\n]+|\s*(?:그리고|그리고요|그 ?다음|또한|또)\s+|,\s*/).map(x=>x.trim()).filter(x=>x.length>=3);
+    const b=[];a.forEach(x=>{const y=x.split(/(?<=[가-힣])(?:이랑|랑|하고|과|와)\s+(?=[가-힣]{1,8}(?:운|은|는|도|이|가)?\s*(?:어때|어떤|언제|좋|될|돼|괜찮|있))/);y.forEach(z=>{z=z.trim();if(z.length>=2)b.push(z);});});return b.slice(0,5);}
   function aiFacts(t,D,gi,K){const r=base,I=r.input,age=ageNow(r),Y0=new Date().getFullYear(),G=['아주 좋음','좋음','보통','약함'],strip=x=>String(x||'').replace(/<[^>]+>/g,'').trim();
     let X=null;try{X=Haeseok.interpret(r,I.sex,age);}catch(e){}let m=null;try{m=MR.calc(r);}catch(e){}const cx=lifeCtx(I,age);
     const TK=['money','promo','jobget','jobmove','biz','invest','estate','love','couple','marry','child','exam','health','people','move','travel'];
@@ -2680,15 +2683,16 @@ const TART={exam:[['seodang','chaek'],['gamchal']],jobget:[['daejang','hojak'],[
     const runs=X?X.runs.filter(u=>u.to>=age&&u.from<=age+5).map(u=>({나이:Math.max(u.from,age)+'~'+Math.min(u.to,age+5)+'세',분야:PL[u.k]||'',흐름:u.g>=1.5?'좋음':u.g>=0.5?'괜찮음':u.g<=-1?'조심':'보통'})):[];
     let jobs='';try{jobs=strip((window.__jobLines?window.__jobLines():[])[0]);}catch(e){}
     const lab=x=>x&&x[0]?md(x):'';
-    return {이름:I.name||'',나이:age,성별:I.sex==='F'?'여자':'남자',오늘:new Date().toLocaleDateString('ko-KR'),처지:{기혼:!!(cx.married&&!cx.single),일:cx.rest?'쉬는 중/은퇴':'일하는 중'},
+    return {나이:age,성별:I.sex==='F'?'여자':'남자',오늘:new Date().toLocaleDateString('ko-KR'),처지:{기혼:!!(cx.married&&!cx.single),일:cx.rest?'쉬는 중/은퇴':'일하는 중'},
       타고난:X?{힘:X.strong==='weak'?'좋은 사람의 도움을 받아 크는 편':'혼자서도 길을 내는 편',성격:strip(X.HL&&X.HL.char),돈체질:X.mType||'',맞는일:jobs,지금흐름:X.curRun?(PL[X.curRun.k]||'')+' 쪽, '+(X.curRun.g>=1?'좋음':X.curRun.g<=-1?'조심':'보통'):''}:{},
       앞으로5년:runs,['올해('+Y0+')']:yr(Y0),['내년('+(Y0+1)+')']:yr(Y0+1),
       이번질문:{주제:D.n,연도:K.Y,판정:G[gi],좋은달:K.bestC||'',쉬어갈달:K.qm?'':(K.badC||[])[0]||'',좋은날:(K.bestDays||[]).slice(0,2).map(lab),좋은방향:K.dir||[],피할방향:K.badDir||[],짚은달:K.qm?{달:K.qm.m+'월',기운:K.qm.v>=0.8?'좋음':K.qm.v<=-0.4?'약함':'보통'}:null,삼재:K.sam?{지금삼재:K.sam.k>=0,끝나는해:K.sam.end,다음삼재:K.sam.next&&K.sam.next<=Y0+5?K.sam.next:null}:null},
+      물음목록:qParts(lastQ).map(x=>{const k=topicOf(x);return k&&T[k]?{물음:x,주제:T[k].n,올해:G[grade(scoreOf(k,Y0))],내년:G[grade(scoreOf(k,Y0+1))]}:{물음:x};}),
       행운:m?{색:m.color,방향:m.dir,모자란기운:m.need&&m.need[0]==='火'?'따뜻함':'시원함'}:{}};}
   // 다른 화면(꿈해몽)에서 AI에 넘길 그 사람 바탕: 나이·성별·올해 분야별 운
   window.__aiBase=function(){if(!base)return null;const I=base.input,age=ageNow(base),Y0=new Date().getFullYear(),G=['아주 좋음','좋음','보통','약함'],o={};
     ['money','promo','love','couple','health','people','exam','move'].forEach(k=>{if(T[k])try{o[T[k].n]=G[grade(scoreOf(k,Y0))];}catch(e){}});
-    return {이름:I.name||'',나이:age,성별:I.sex==='F'?'여자':'남자',['올해('+Y0+') 분야별 운']:o};};
+    return {나이:age,성별:I.sex==='F'?'여자':'남자',['올해('+Y0+') 분야별 운']:o};};
   const AI=(()=>{const KEYK='hongmyeongguk.aikey',ONK='hongmyeongguk.aion',PROXY='';
     // 하루 무료 2번, 그다음은 질문 1번에 엽전 5닢(오늘의 방망이로 모은 엽전)
     const FREE=2,COST=5,USEK='hongmyeongguk.aiuse',BOKK='hongmyeongguk.bok',today=()=>new Date().toDateString();
@@ -2702,14 +2706,18 @@ const TART={exam:[['seodang','chaek'],['gamchal']],jobget:[['daejang','hojak'],[
     const usageTxt=()=>freeLeft()>0?'오늘 무료 '+freeLeft()+'번 남았어요 · 그다음은 질문 1번에 엽전 '+COST+'닢':'오늘 무료는 다 썼어요 · 질문 1번에 엽전 '+COST+'닢 (내 엽전 '+coins()+'닢)'; // PROXY: 나중에 서버(server/worker.js)를 올리면 그 주소를 넣고, 열쇠 없이 씀
     const get=k=>{try{return localStorage.getItem(k)||'';}catch(e){return '';}};let hist=[],libP=null;
     const SYS=['너는 한국 전통 도깨비 "방망이 도깨비"다. 홍연기문(기문둔갑) 사주 앱에서 사용자의 질문에 답한다.',
-      '말투: 친근한 하게체("~일세", "~하게", "~네"). 사용자를 이름으로 부르되 "자네"도 쓸 수 있다.',
+      '말투: 친근한 하게체("~일세", "~하게", "~네"). 사용자 이름은 절대 부르지 마라(필요하면 "자네"). 인사·맞장구("좋은 질문일세" 같은 말)로 시작하지 마라.',
       '반드시 지킬 것:',
       '1) 사주 계산 결과는 아래 [계산 결과] JSON에 있는 것만 쓴다. 날짜·달·나이·점수·방향을 지어내지 마라. 없는 정보는 "그건 생일만으로는 짚기 어렵네"처럼 솔직히 말한다.',
-      '2) 질문이 묻는 것에 바로 답한다. 첫 줄은 결론 한두 문장(**굵게**). 질문의 처지(이미 시험을 쳤는지, 앞으로 볼지, 누구 일인지)를 정확히 읽고 맞춰 답한다.',
+      '2) 질문이 묻는 것에 바로 답한다. 첫 줄은 짧고 힘 있는 결론 한 문장(**굵게**): 때·판정을 맨 앞에 딱 잘라 말한다(예: "**내년 7월, 그때 팔리네.**"). "~도 좋지만", "~할 수도 있네" 같은 흐린 말로 시작하지 마라.',
+      '2-1) 질문 뒤의 처지를 읽어라. "언제 ~될까/팔릴까/붙을까"는 아직 안 됐다는 뜻이다. 그 사람이 기다리는 일에 대해 "지금도(올해도) 좋지만"처럼 지나간·지금 때를 좋았다고 말하지 마라(안 됐는데 좋았다고 하면 거짓말로 들린다). 이미 친 시험·면접은 결과로, 앞으로 할 일은 준비로 답하고, 누구 일인지(나·남편·자식)도 맞춘다.',
+      '2-2) [계산 결과].오늘을 보고, 올해가 거의 끝났으면(11~12월) 올해 남은 때는 한마디로만 넘기고 다음 좋은 때에 힘을 준다.',
+      '2-3) 앞 대화와 같은 문장·장면·한 수를 되풀이하지 마라. 주제가 비슷해도 이번 질문만의 각도로 새로 말한다.',
+      '2-4) 한 번에 물음이 여러 개면(물음표가 없어도 "그리고·또·~랑·~하고"로 이어진 것 포함, [계산 결과].물음목록 참고) 하나도 빼지 말고 물음마다 따로 답한다. 이때는 물음마다 "▶ (물음 짧게)" 줄로 시작해 결론 한 줄 + 짧은 이유/때 한 줄씩. 맨 끝에 💡 한 수 하나. 이 경우 6줄 제한은 물음 수에 맞게 늘려도 된다.',
       '3) 쉬운 생활 말로만. 宮·世·鬼·용신·십성·신강·조후·도화·홍염·공망·휴문 같은 전문 용어를 쓰지 마라.',
       '4) 앞날 얘기는 지금 나이부터 5년 안만. 그 뒤는 말하지 마라.',
       '5) 앞뒤가 엇갈리지 않게. 결론과 이유·조언이 같은 방향이어야 한다.',
-      '6) 짧게: 4~6줄. 형식(각 줄 맨 앞 표시): 결론 줄(표시 없음) / "🎬 " 이런 일이 생기기 쉽다(생활 장면 한 문장) / "🔍 " 왜 그런지 한 문장(계산 결과를 쉬운 말로) / "📅 " 때(좋은 달·날이 [계산 결과]에 있고 질문에 필요할 때만) / "💡 " 도깨비의 한 수(바로 할 수 있는 일 하나).',
+      '6) 짧게(물음이 하나일 때): 4~6줄. 형식(각 줄 맨 앞 표시): 결론 줄(표시 없음) / "🎬 " 이런 일이 생기기 쉽다(생활 장면 한 문장) / "🔍 " 왜 그런지 한 문장(계산 결과를 쉬운 말로) / "📅 " 때(좋은 달·날이 [계산 결과]에 있고 질문에 필요할 때만) / "💡 " 도깨비의 한 수(바로 할 수 있는 일 하나).',
       '7) 겁주지 말고 따뜻하게. 나쁜 운도 "이렇게 하면 넘긴다"로 끝낸다. 건강·법·큰돈은 단정하지 말고 전문가와 함께 보라고 짧게 덧붙인다.',
       '8) 마크다운 제목·목록 기호·표는 쓰지 말고, 굵게(**)만 쓴다.',
       '9) [계산 결과].이번질문.앱의결론은 같은 앱이 규칙으로 낸 결론이다. 네 결론은 반드시 이것과 같은 방향이어야 한다(된다·충분하다를 어렵다로, 어렵다를 된다로 뒤집지 마라). 판정이 "보통" 이상이면 "가능성 충분·해 볼 만하다" 쪽으로 말하고, 약한 달이 끼어 있어도 결론을 낮추지 말고 "그 달엔 마음만 다잡으면" 정도로만 덧붙인다. 판정이 "약함"일 때만 조심스럽게 말한다.'].join('\n');
@@ -2880,6 +2888,7 @@ const TART={exam:[['seodang','chaek'],['gamchal']],jobget:[['daejang','hojak'],[
     }
     h+='<h4>💡 이렇게 해 보세요</h4>'+D.tips.map(x=>'<p>· '+easyTip(x)+'</p>').join('');
     h+='<p class="note">타고난 운과 '+Y+'년 운을 함께 계산한 참고용 풀이예요. 점수, 좋은 날·달, 방위는 앱이 정한 참고용 규칙이라 전통 해단과 다를 수 있어요. 중요한 결정은 상황을 함께 살펴서 하세요.</p>';
+    if(t==='gen')h=h.replace(/그 일 운/g,'전체 운').replace(/그 일/g,'전체 운'); // '내 사주 어때?' 같은 전체 질문
     if(histBase!==base){hist=[];histBase=base;}
     const sp=D.special==='caution'||D.special==='samjae';
     const ans=(abQ?decide(abQ,K):talk(t,D,gi,K)).replace(/(<p[^>]*>)\s*(?:\p{Extended_Pictographic}\uFE0F?\s*)+/gu,'$1'); // 문단 앞 그림 글자는 빼고 글로만
@@ -2887,7 +2896,9 @@ const TART={exam:[['seodang','chaek'],['gamchal']],jobget:[['daejang','hojak'],[
     if(AI.on()&&!abQ){const oldAns=softTone(fitProf(ans)),id='ai'+Date.now();
       curHtml='<div class="bub me">'+escH(lastQ)+'</div><div class="bub dk"><span class="av"></span><div><div class="aiAns" id="'+id+'"><p class="aiWait">🤖 도깨비가 생각하는 중… 뚝딱</p></div>'+
         '<details class="askMore aiOld"><summary>📋 예전 방식 답 보기(비교)</summary>'+oldAns+'</details><details class="askMore"><summary>📜 자세한 풀이 보기</summary>'+hage(softTone(fitProf(h)))+'</details>'+follow(t,D)+'</div></div>';
-      showAll();const myHtml=curHtml;const fx=aiFacts(t,D,gi,K);fx.이번질문.앱의결론=(oldAns.match(/<p[^>]*>[\s\S]*?<\/p>/g)||[]).slice(0,3).map(x=>x.replace(/<[^>]+>/g,'').trim()).filter(Boolean).join(' / ').slice(0,300);AI.ask(lastQ,fx,id,html=>{if(curHtml===myHtml){curHtml=curHtml.replace(/<div class="aiAns" id="[^"]+">[\s\S]*?<\/div><details class="askMore aiOld">/,'<div class="aiAns">'+html+'</div><details class="askMore aiOld">');}});return;}
+      showAll();const myHtml=curHtml;const fx=aiFacts(t,D,gi,K);fx.이번질문.앱의결론=(oldAns.match(/<p[^>]*>[\s\S]*?<\/p>/g)||[]).slice(0,3).map(x=>x.replace(/<[^>]+>/g,'').trim()).filter(Boolean).join(' / ').slice(0,300);AI.ask(lastQ,fx,id,html=>{const fix=x=>x.replace(new RegExp('<div class="aiAns" id="'+id+'">[\\s\\S]*?<\\/div><details class="askMore aiOld">'),'<div class="aiAns">'+html+'</div><details class="askMore aiOld">');
+        // 답이 오기 전에 다음 질문을 해서 앞 답이 '지난 대화'로 밀려나도, 거기 남은 '생각하는 중'을 답으로 바꿈
+        if(curHtml===myHtml)curHtml=fix(curHtml);else hist=hist.map(fix);});return;}
     showAll();
   }
   // 화면
@@ -2904,6 +2915,7 @@ const TART={exam:[['seodang','chaek'],['gamchal']],jobget:[['daejang','hojak'],[
   function ask(){const q0=$('askQ').value.trim();if(!q0)return;
     let parts=/vs|VS|아니면|또는|말까|중에 ?뭐|중 ?어느|뭐가 ?나을/.test(q0)||(q0.match(/[?？]/g)||[]).length<2?[q0]:q0.split(/(?<=[?？])\s*/).map(x=>x.trim()).filter(x=>x.length>2);
     if(parts.length>=2&&!/[?？]$/.test(parts[parts.length-1])){const t=parts.pop();parts[parts.length-1]+=' '+t;}
+    if(AI.on())parts=[q0]; // AI는 여러 물음을 한 번에 받아 물음마다 답함
     if(parts.length>=2){multiWhere=parts.some(x=>qkind(x)==='where');parts.slice(0,3).forEach((x,i)=>{multiI=i;askOne(x);});multiI=0;multiWhere=false;$('askQ').value='';return;}
     askOne(q0);$('askQ').value='';}
   let multiI=0,multiWhere=false,whereQ=false;
