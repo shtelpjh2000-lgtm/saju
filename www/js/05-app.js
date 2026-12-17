@@ -2458,7 +2458,7 @@ const TART={exam:[['seodang','chaek'],['gamchal']],jobget:[['daejang','hojak'],[
   const BOKLV=[[30,'금색 福 도장','fu'],[100,'금박 테두리','gold']];
   const bokSave=st=>{try{localStorage.setItem(BOK,JSON.stringify(st));}catch(_){}};
   function bokHow(st){const c=st.coins||0,ow=st.owned||{},nx=BOKLV.find(l=>!ow[l[2]]);
-    return '<div class="bokHow"><p class="bhNow">🪙 내 엽전 <b>'+c+'닢</b></p>'+
+    return '<div class="bokHow"><p class="bhNow">🪙 내 엽전 <b>'+c+'닢</b>'+(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform()?' <button type="button" class="bhBuy">엽전 사기</button>':'')+'</p>'+
       '<p class="bhUse">엽전은 이 앱의 <b>돈</b>일세 — 부적 꾸미기는 물론, 앞으로 생길 <b>유료 풀이(작명 등)도 돈 대신 엽전으로</b> 낼 수 있네</p>'+
       (nx?'<div class="bhBar"><i style="width:'+Math.min(100,Math.round(c/nx[0]*100))+'%"></i></div><p class="bhT">'+(c>=nx[0]?'🎉 <b>'+nx[1]+'</b>을 살 수 있네! 부적 받기에서 쓰게':'<b>'+nx[1]+'</b>('+nx[0]+'닢)까지 '+(nx[0]-c)+'닢')+'<br>매일 두드리면 쌓이고, 7일 이어 두드리면 +7닢</p>':'<p class="bhT">부적 꾸미기를 다 샀네! 🎉 엽전은 계속 모아 두게</p>')+'</div>';}
   function bokHtml(){const st=bokLoad(),today=ymdS(new Date());const done=st.last===today&&st.res;
@@ -2566,15 +2566,53 @@ const TART={exam:[['seodang','chaek'],['gamchal']],jobget:[['daejang','hojak'],[
     return {c,B,k};}
   async function bjMake(k){let r=await bjCanvas(true,k);try{r.c.toDataURL();}catch(e){r=await bjCanvas(false,k);}return r;}
   let bjLast=null;
+  // ── 구글 플레이 결제(@capgo/native-purchases): 플레이 스토어에서 받은 앱에서만 열림 ──
+  // 상품 ID(Play Console › 수익 창출 › 인앱 상품에 같은 ID로 만들기): coins_50·coins_300(여러 번 사는 엽전), jm_name(작명, 한 번 사면 계속)
+  // 엽전은 받은 뒤 consume(다시 살 수 있게), 이미 받은 결제 토큰은 hongmyeongguk.iapdone에 남겨 두 번 주지 않음. 앱을 열 때 남은 결제를 되살림.
+  const COINPACK=[['coins_50',50,1100],['coins_300',300,5500]];
+  const IAP=(()=>{const C=window.Capacitor,DK='hongmyeongguk.iapdone';let NP=null,prods={},ready=false,busy=false;
+    try{if(C&&C.isNativePlatform&&C.isNativePlatform())NP=(C.Plugins&&C.Plugins.NativePurchases)||(C.registerPlugin&&C.registerPlugin('NativePurchases'));}catch(e){}
+    const doneGet=()=>{try{return JSON.parse(localStorage.getItem(DK)||'[]');}catch(e){return [];}};
+    const doneAdd=t=>{const d=doneGet();if(!d.includes(t)){d.push(t);try{localStorage.setItem(DK,JSON.stringify(d.slice(-200)));}catch(e){}}};
+    const addCoins=n=>{const st=bokLoad();st.coins=(st.coins||0)+n;bokSave(st);document.querySelectorAll('.bokWrap .bokHow').forEach(x=>{x.outerHTML=bokHow(st);});};
+    const toast=m=>{const t=document.createElement('div');t.className='iapToast';t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),3200);};
+    // 결제 하나를 받아 주기: 엽전이면 엽전 더하고 consume, 작명이면 '산 것'으로 남김
+    async function grant(tx,quiet){if(!tx||!tx.purchaseToken||String(tx.purchaseState)!=='1')return false;const id=tx.productIdentifier,tok=tx.purchaseToken,pk=COINPACK.find(x=>x[0]===id);
+      if(pk){if(!doneGet().includes(tok)){addCoins(pk[1]);doneAdd(tok);if(!quiet)toast('🪙 엽전 '+pk[1]+'닢이 들어왔네!');}
+        try{await NP.consumePurchase({purchaseToken:tok});}catch(e){}return true;}
+      const k=Object.keys(PAY_ITEMS).find(x=>PAY_ITEMS[x].sku===id);
+      if(k){const p=paidGet();p[k]=true;try{localStorage.setItem(PAYK,JSON.stringify(p));}catch(e){}if(!tx.isAcknowledged)try{await NP.acknowledgePurchase({purchaseToken:tok});}catch(e){}return true;}return false;}
+    async function init(){if(!NP)return;try{const ids=COINPACK.map(x=>x[0]).concat(Object.values(PAY_ITEMS).map(x=>x.sku));
+        const r=await NP.getProducts({productIdentifiers:ids,productType:'inapp'});(r.products||[]).forEach(p=>{prods[p.identifier]=p;});ready=true;
+        // 플레이에 상품이 있으면 그때 유료로 켬(상품 등록 전·웹에서는 지금처럼 무료)
+        Object.values(PAY_ITEMS).forEach(it=>{if(prods[it.sku])it.on=true;});}catch(e){}
+      try{const r=await NP.getPurchases({productType:'inapp'});for(const tx of (r.purchases||[]))await grant(tx,true);}catch(e){}}
+    async function buy(sku,ok){if(!NP||!prods[sku]||busy)return;busy=true;
+      try{const tx=await NP.purchaseProduct({productIdentifier:sku,productType:'inapp',isConsumable:false,autoAcknowledgePurchases:false});
+        if(String(tx.purchaseState)==='0')toast('결제가 처리 중이네. 끝나면 앱을 다시 열 때 들어오네.');else if(await grant(tx))ok&&ok();}
+      catch(e){const m=String((e&&e.message)||e);if(!/cancel|취소/i.test(m))toast('결제가 안 됐네: '+m.slice(0,80));}finally{busy=false;}}
+    setTimeout(init,1500);
+    return {has:sku=>!!(NP&&prods[sku]),price:(sku,won)=>prods[sku]&&prods[sku].priceString||won.toLocaleString()+'원',coinsOn:()=>!!NP&&COINPACK.some(x=>prods[x[0]]),
+      why:()=>NP?(ready?'곧 열려요':'불러오는 중'):'앱에서만 돼요',buy,addCoins};})();
+  // 엽전 사기 창: window.__buyCoins()
+  window.__buyCoins=function(){const c=bokLoad().coins||0,o=document.createElement('div');o.className='payOv';
+    o.innerHTML='<div class="payBox"><p class="payT">🪙 <b>엽전 사기</b></p><p class="payN">내 엽전 '+c+'닢 · AI 도깨비 1번에 5닢, 작명 100닢, 부적 꾸미기에 써요</p>'+
+      COINPACK.map(([id,n,won])=>'<button type="button" class="payCoin" data-sku="'+id+'"'+(IAP.has(id)?'':' disabled')+'>🪙 엽전 '+n+'닢 · '+IAP.price(id,won)+(IAP.has(id)?'':' <small>('+IAP.why()+')</small>')+'</button>').join('')+
+      '<p class="payN">산 엽전은 쓸 때까지 남아 있어요.</p><button type="button" class="payX">닫기</button></div>';
+    document.body.appendChild(o);o.querySelector('.payX').onclick=()=>o.remove();
+    o.querySelectorAll('[data-sku]').forEach(b=>b.onclick=()=>IAP.buy(b.dataset.sku,()=>o.remove()));};
+  document.addEventListener('click',e=>{const b=e.target.closest('.bhBuy,.aiBuy');if(b){e.preventDefault();window.__buyCoins();}});
   // ── 결제 준비: 유료 항목은 '💳 돈으로' 또는 '🪙 엽전으로' 낼 수 있게(돈 결제는 스토어 결제를 붙이면 열림) ──
   // 쓰는 법: window.__pay('jm', ()=>{ 결제 뒤 할 일 }) — PAY_ITEMS에 값 넣고 on:true로 바꾸면 그 기능 앞에 결제 창이 뜸
-  const PAY_ITEMS={jm:{name:'좋은 이름 받기(작명)',won:9900,coins:100,on:false}};const PAYK='hongmyeongguk.paid';
+  const PAY_ITEMS={jm:{name:'좋은 이름 받기(작명)',won:9900,coins:100,on:false,sku:'jm_name'}};const PAYK='hongmyeongguk.paid';
   const paidGet=()=>{try{return JSON.parse(localStorage.getItem(PAYK)||'{}')||{};}catch(e){return {};}};
   window.__pay=function(id,ok){const it=PAY_ITEMS[id];if(!it||!it.on||paidGet()[id]){ok&&ok();return;}
     const st=bokLoad(),c=st.coins||0,o=document.createElement('div');o.className='payOv';
-    o.innerHTML='<div class="payBox"><p class="payT">🔓 <b>'+it.name+'</b></p><button type="button" class="payCard" disabled>💳 '+it.won.toLocaleString()+'원으로 결제 <small>(곧 열려요)</small></button>'+
-      '<button type="button" class="payCoin"'+(c<it.coins?' disabled':'')+'>🪙 엽전 '+it.coins+'닢으로 내기 <small>(내 엽전 '+c+'닢'+(c<it.coins?' · '+(it.coins-c)+'닢 모자람':'')+')</small></button><p class="payN">엽전은 오늘의 방망이를 매일 두드리면 모여요.</p><button type="button" class="payX">닫기</button></div>';
+    o.innerHTML='<div class="payBox"><p class="payT">🔓 <b>'+it.name+'</b></p><button type="button" class="payCard"'+(IAP.has(it.sku)?'':' disabled')+'>💳 '+IAP.price(it.sku,it.won)+'으로 결제 <small>('+(IAP.has(it.sku)?'구글 플레이 결제':IAP.why())+')</small></button>'+
+      '<button type="button" class="payCoin"'+(c<it.coins?' disabled':'')+'>🪙 엽전 '+it.coins+'닢으로 내기 <small>(내 엽전 '+c+'닢'+(c<it.coins?' · '+(it.coins-c)+'닢 모자람':'')+')</small></button><p class="payN">엽전은 오늘의 방망이를 매일 두드리면 모여요.'+(IAP.coinsOn()?' <a href="#" class="payBuyC">🪙 엽전 사기</a>':'')+'</p><button type="button" class="payX">닫기</button></div>';
     document.body.appendChild(o);o.querySelector('.payX').onclick=()=>o.remove();
+    {const bc=o.querySelector('.payBuyC');if(bc)bc.onclick=e=>{e.preventDefault();o.remove();window.__buyCoins();};}
+    o.querySelector('.payCard').onclick=()=>{IAP.buy(it.sku,()=>{const p=paidGet();p[id]=true;try{localStorage.setItem(PAYK,JSON.stringify(p));}catch(e){}o.remove();ok&&ok();});};
     o.querySelector('.payCoin').onclick=()=>{const s2=bokLoad();if((s2.coins||0)<it.coins)return;s2.coins-=it.coins;bokSave(s2);const p=paidGet();p[id]=true;try{localStorage.setItem(PAYK,JSON.stringify(p));}catch(e){}o.remove();
       document.querySelectorAll('.bokWrap .bokHow').forEach(x=>{x.outerHTML=bokHow(s2);});ok&&ok();};};
   // 작명은 유료로 켤 때(PAY_ITEMS.jm.on=true) '좋은 이름 받기' 앞에 결제 창(돈 또는 엽전)
@@ -2725,7 +2763,7 @@ const TART={exam:[['seodang','chaek'],['gamchal']],jobget:[['daejang','hojak'],[
     const esc=x=>String(x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
     const toHtml=txt=>esc(txt).split(/\n+/).map(l=>l.trim()).filter(Boolean).map((l,i)=>{l=l.replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');return /^💡/.test(l)?'<p class="hanSu">'+l.replace(/^💡\s*/,'💡 <b>도깨비의 한 수</b> ')+'</p>':/^🎬/.test(l)?'<p class="scene">'+l+'</p>':'<p'+(i===0?' class="ansV"':'')+'>'+l+'</p>';}).join('');
     async function ask(q,facts,elId,done,opt){opt=opt||{};const sys=opt.sys||SYS;const box=()=>document.getElementById(elId);let txt='';
-      if(!canAsk()){const b=box();if(b){b.innerHTML='<p class="aiErr">🪙 오늘 무료 질문 '+FREE+'번을 다 썼고, 엽전이 '+(COST-coins())+'닢 모자라네. 오늘의 방망이로 엽전을 모으거나 내일 다시 오게(무료 '+FREE+'번이 다시 생기네). 아래 <b>예전 방식 답</b>을 펼쳐 보게.</p>';const old=b.parentNode.querySelector('.aiOld');if(old)old.open=true;}return;}
+      if(!canAsk()){const b=box();if(b){b.innerHTML='<p class="aiErr">🪙 오늘 무료 질문 '+FREE+'번을 다 썼고, 엽전이 '+(COST-coins())+'닢 모자라네. 오늘의 방망이로 엽전을 모으거나 <button type="button" class="aiBuy">🪙 엽전 사기</button>, 아니면 내일 다시 오게(무료 '+FREE+'번이 다시 생기네). 아래 <b>예전 방식 답</b>을 펼쳐 보게.</p>';const old=b.parentNode.querySelector('.aiOld');if(old)old.open=true;}return;}
       const msgs=(opt.noHist?[]:hist.slice(-6)).concat([{role:'user',content:'['+(opt.tag||'계산 결과')+']\n'+JSON.stringify(facts)+'\n\n['+(opt.qtag||'질문')+']\n'+q}]);
       try{let finalTxt='';
         if(PROXY){const res=await fetch(PROXY,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({system:sys,messages:msgs})});if(!res.ok)throw new Error('proxy '+res.status);finalTxt=(await res.json()).text||'';}

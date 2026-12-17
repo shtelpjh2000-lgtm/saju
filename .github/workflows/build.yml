@@ -130,3 +130,14 @@ jobs:
         with:
           name: google-play-aab
           path: gwimun-*.aab
+
+      - name: AAB도 릴리스에 올리기 (Play Console에 올릴 파일, 휴대폰에서도 받게)
+        if: env.HAS_UPLOAD_KEY == 'true'
+        run: cp gwimun-${{ github.run_number }}.aab hongmyeongguk-play.aab
+
+      - name: AAB 릴리스에 붙이기
+        if: env.HAS_UPLOAD_KEY == 'true'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ github.run_number }}
+          files: hongmyeongguk-play.aab

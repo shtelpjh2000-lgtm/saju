@@ -431,3 +431,8 @@ body.pgAsk .pgB2,body.pgMap .pgB2,body.pgAlarm .pgB2{display:inline-block}
 .aiChip{padding:8px 12px;border:1px solid #e3cff3;border-radius:18px;background:#fff;font:inherit;font-size:14px;font-weight:700;color:#6b3fa0}
 #jmAiGo{width:100%;padding:13px;border:0;border-radius:14px;background:linear-gradient(135deg,#a78bfa,#ec4899);color:#fff;font:inherit;font-weight:800;font-size:16px}
 .aiBox .bub.me{margin:10px 0 6px}
+/* 구글 결제: 엽전 사기 버튼·알림 */
+.bhBuy{margin-left:8px;padding:4px 10px;font-size:13px;font-weight:800;border:0;border-radius:999px;background:linear-gradient(135deg,#ffe08a,#f6b73c);color:#6a3a05;vertical-align:middle}
+.aiBuy{padding:3px 9px;font-size:13px;font-weight:800;border:0;border-radius:999px;background:#ffe08a;color:#6a3a05}
+.payBuyC{color:#b0601a;font-weight:800}
+.iapToast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);z-index:480;background:#3a2a52;color:#fff;padding:12px 18px;border-radius:14px;font-size:15px;font-weight:700;max-width:86%;text-align:center}

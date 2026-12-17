@@ -43,7 +43,7 @@
 
 ## 핵심 3가지·스토어
 - **단순한 구조(사용자 요청)**: 첫 화면은 첫마디·핵심 세 버튼 `CORE3`(오늘 운세·올해 운세·도깨비에게 묻기)·지난 일 한 줄·들어가는 버튼 두 개 `HMENU`만. '🙋 궁금한 것 골라 보기' → `body.pgQa`(질문 목록 #qaCard만), '🎁 올해 이름·방망이·부적' → `body.pgMore`(`.hMore`: 올해 이름·줄·그림·예고·방망이·부적·카톡), `← 처음 화면으로` `.pgBack`, `window.__pg(p)`. 위의 큰 메뉴 칸 `#mode`는 숨김(아래 메뉴줄이 늘 보임, 올해/오늘 `.fortSeg`는 남김). 다른 화면은 본문 + `#subMenu` 버튼(도깨비에게 묻기 `pgAsk`·운명 지도 `pgMap`·알림 `pgAlarm`)으로 들어가고 `.pgB2` ← 돌아가기. 올해 운세엔 오늘 카드 `todayOut` 안 붙임. 테스트는 `__pg`로 열고 `#mode`는 evaluate로 누름
-- 개인정보 처리방침 `www/privacy.html`(https://shtelpjh2000-lgtm.github.io/saju/privacy.html), 질문 목록 아래 안내에 링크. 스토어 화면 사진 `store/screenshots/1_입력~6_도깨비부적.png`(1080×2160). 구글 결제는 Play Console 개발자 계정 뒤에 `window.__pay`에 붙임
+- 개인정보 처리방침 `www/privacy.html`(https://shtelpjh2000-lgtm.github.io/saju/privacy.html), 질문 목록 아래 안내에 링크. 스토어 화면 사진 `store/screenshots/1_입력~6_도깨비부적.png`(1080×2160). 구글 플레이 결제(`@capgo/native-purchases` ~8.11, 05-app.js `IAP`·`COINPACK`): 상품 ID `coins_50`(50닢 1,100원)·`coins_300`(300닢 5,500원)=엽전(받은 뒤 consume, 받은 토큰 `hongmyeongguk.iapdone`로 두 번 안 줌)·`jm_name`(작명 9,900원, acknowledge 후 `hongmyeongguk.paid`). 앱을 열고 1.5초 뒤 상품 불러오기+남은 결제 되살리기. 플레이에 상품이 있을 때만 작명 유료(`PAY_ITEMS.jm.on`)가 켜짐(웹·GitHub APK는 그대로 무료). 엽전 사기 창 `window.__buyCoins()`(엽전 칸 `.bhBuy`, AI 엽전 모자람 `.aiBuy`, 결제 창 `.payBuyC`). 업로드 키 GitHub 비밀 `UPLOAD_KEYSTORE_BASE64`·`UPLOAD_KEYSTORE_PASSWORD`(별칭 upload)가 있으면 build.yml이 AAB `hongmyeongguk-play.aab`도 릴리스에 붙임. 결제는 플레이 스토어에서 받은 앱에서만 작동
 
 ## 배포
 - `main`에 push하면 GitHub Pages(웹)와 Actions "앱 만들기 (APK)"가 자동 실행, 릴리스 `vNN`에 `hongmyeongguk.apk`가 올라감.
