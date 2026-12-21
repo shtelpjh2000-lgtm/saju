@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>도깨비 사주 — 기문둔갑 운세</title>
+<meta name="description" content="도깨비 사주는 기문둔갑(홍연기문)으로 타고난 운과 올해·오늘의 운을 쉬운 말로 풀어 주는 운세 앱입니다.">
+<link rel="icon" href="../www/img/dokkaebi.jpg">
+<style>
+@font-face{font-family:'Pretendard';src:url('../www/fonts/PretendardVariable.woff2') format('woff2');font-weight:100 900;font-display:swap}
+:root{--navy:#0d1b36;--navy2:#13264a;--navy3:#1c3563;--line:#2a4577;--ink:#e9eef8;--soft:#a9b8d3;--gold:#d8b46a;--gold2:#f0d79c}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:'Pretendard',system-ui,-apple-system,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;background:var(--navy);color:var(--ink);line-height:1.7;word-break:keep-all;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1040px;margin:0 auto;padding:0 22px}
+header.top{position:sticky;top:0;z-index:10;background:rgba(13,27,54,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+header.top .wrap{display:flex;align-items:center;justify-content:space-between;height:62px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:18px;color:var(--ink);text-decoration:none}
+.brand img{width:34px;height:34px;border-radius:8px;object-fit:cover;border:1px solid var(--gold)}
+nav a{color:var(--soft);text-decoration:none;font-size:15px;margin-left:22px;font-weight:600}
+nav a:hover{color:var(--gold2)}
+.hero{padding:88px 0 76px;background:radial-gradient(ellipse at 50% 0%,#24407a 0%,var(--navy) 62%);text-align:center;border-bottom:1px solid var(--line)}
+.hero .seal{display:block;margin:0 auto;width:132px;height:132px;border-radius:26px;object-fit:cover;border:2px solid var(--gold);box-shadow:0 14px 40px rgba(0,0,0,.45)}
+.eyebrow{display:table;margin:26px auto 10px;padding:5px 14px;border:1px solid var(--gold);border-radius:999px;color:var(--gold2);font-size:13px;letter-spacing:.12em}
+h1{font-size:44px;line-height:1.25;margin:0 0 14px;font-weight:800;letter-spacing:-.02em}
+h1 span{color:var(--gold2)}
+.hero p.lead{font-size:18px;color:var(--soft);max-width:620px;margin:0 auto}
+section{padding:76px 0;border-bottom:1px solid var(--line)}
+section.alt{background:var(--navy2)}
+h2{font-size:30px;margin:0 0 10px;font-weight:800;letter-spacing:-.01em}
+h2 small{display:block;font-size:13px;color:var(--gold);letter-spacing:.16em;font-weight:700;margin-bottom:8px}
+.sub{color:var(--soft);margin:0 0 36px;font-size:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+.card{background:var(--navy3);border:1px solid var(--line);border-radius:16px;padding:22px 20px}
+section.alt .card{background:#18305b}
+.card .ic{font-size:26px;line-height:1}
+.card h3{margin:12px 0 6px;font-size:18px}
+.card p{margin:0;color:var(--soft);font-size:15px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center}
+.board{display:grid;grid-template-columns:repeat(3,96px);grid-auto-rows:96px;gap:10px;justify-content:center;margin:0 auto}
+.board div{border:1px solid var(--gold);border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(216,180,106,.06);font-family:'Noto Serif KR','Batang',serif}
+.board b{font-size:24px;color:var(--gold2);font-weight:700}
+.board i{font-style:normal;font-size:12px;color:var(--soft);font-family:'Pretendard',sans-serif}
+.board .c{background:rgba(216,180,106,.18)}
+ol.steps{list-style:none;padding:0;margin:0;counter-reset:s}
+ol.steps li{counter-increment:s;position:relative;padding:0 0 18px 46px;color:var(--soft)}
+ol.steps li b{color:var(--ink)}
+ol.steps li::before{content:counter(s);position:absolute;left:0;top:0;width:30px;height:30px;border-radius:50%;background:var(--gold);color:var(--navy);font-weight:800;display:flex;align-items:center;justify-content:center;font-size:15px}
+.acct{background:var(--navy3);border:1px solid var(--gold);border-radius:20px;padding:30px;display:grid;grid-template-columns:auto 1fr;gap:26px;align-items:center}
+.acct img{width:96px;height:96px;border-radius:20px;object-fit:cover;border:1px solid var(--gold)}
+.acct dl{margin:0;display:grid;grid-template-columns:110px 1fr;row-gap:10px}
+.acct dt{color:var(--gold);font-weight:700;font-size:15px}
+.acct dd{margin:0;font-size:15px}
+.note{margin-top:18px;color:var(--soft);font-size:14px}
+footer{padding:34px 0 46px;color:#7f90b0;font-size:13px;text-align:center}
+footer a{color:var(--soft)}
+@media (max-width:760px){
+  h1{font-size:32px}.hero{padding:64px 0 56px}section{padding:56px 0}h2{font-size:24px}
+  nav{display:none}.two{grid-template-columns:1fr}.acct{grid-template-columns:1fr;text-align:center}.acct img{margin:0 auto}
+  .acct dl{grid-template-columns:92px 1fr;text-align:left}
+}
+</style>
+</head>
+<body>
+
+<header class="top"><div class="wrap">
+  <a class="brand" href="#"><img src="../www/img/dokkaebi.jpg" alt="">도깨비 사주</a>
+  <nav><a href="#about">소개</a><a href="#features">기능</a><a href="#gimun">기문둔갑</a><a href="#account">계정 안내</a></nav>
+</div></header>
+
+<div class="hero"><div class="wrap">
+  <img class="seal" src="../www/img/dokkaebi.jpg" alt="백제 산수귀문전의 도깨비 얼굴">
+  <div class="eyebrow">奇門遁甲 · 洪煙奇門</div>
+  <h1>생일만 넣으면<br><span>도깨비가 운을 짚어 드립니다</span></h1>
+  <p class="lead">도깨비 사주는 기문둔갑(홍연기문)으로 타고난 운과 올해·오늘의 흐름을 풀어 주는 운세 앱입니다. 어려운 용어 대신 생활 속 쉬운 말로 전해 드립니다.</p>
+</div></div>
+
+<section id="about"><div class="wrap">
+  <h2><small>ABOUT</small>도깨비 사주는</h2>
+  <p class="sub">흔한 명리 사주가 아닌, 아홉 칸 판에 하늘과 땅의 기운을 펼쳐 보는 기문둔갑 방식의 운세입니다.</p>
+  <div class="grid">
+    <div class="card"><div class="ic">🧭</div><h3>기문둔갑 계산</h3><p>태어난 해·달·날·시로 나만의 아홉 칸 운명 지도를 만들고, 그 위에서 운의 흐름을 읽습니다.</p></div>
+    <div class="card"><div class="ic">💬</div><h3>쉬운 말 풀이</h3><p>전문 용어 대신 “올해는 돈이 낫고 일은 내년이 낫네”처럼 바로 알아듣는 말로 알려 드립니다.</p></div>
+    <div class="card"><div class="ic">📅</div><h3>앞으로 5년에 집중</h3><p>지나간 일보다 지금부터 5년 안의 좋은 때와 조심할 때를 콕 짚어 드립니다.</p></div>
+    <div class="card"><div class="ic">🔒</div><h3>회원 가입 없음</h3><p>입력한 생일은 휴대폰 안에만 저장되고, 따로 모으거나 보내지 않습니다.</p></div>
+  </div>
+</div></section>
+
+<section id="features" class="alt"><div class="wrap">
+  <h2><small>FEATURES</small>이런 것을 볼 수 있어요</h2>
+  <p class="sub">운세의 기본부터 생활 속 궁금증까지, 한 앱에서 차례로 살펴볼 수 있습니다.</p>
+  <div class="grid">
+    <div class="card"><div class="ic">🔮</div><h3>타고난 운</h3><p>성격, 재물, 일, 짝, 건강까지 타고난 바탕과 잘 맞는 일을 알려 드립니다.</p></div>
+    <div class="card"><div class="ic">🎊</div><h3>올해 운세</h3><p>한 해의 흐름과 분야별 운, 좋은 달 세 곳을 골라 드립니다.</p></div>
+    <div class="card"><div class="ic">☀️</div><h3>오늘 운세</h3><p>그날의 일진과 가장 두드러진 한 가지를 아침 알림으로 받아 볼 수 있습니다.</p></div>
+    <div class="card"><div class="ic">👹</div><h3>도깨비에게 묻기</h3><p>“이사 언제 갈까?”처럼 궁금한 것을 물으면 때와 방향까지 답해 드립니다.</p></div>
+    <div class="card"><div class="ic">💞</div><h3>궁합</h3><p>두 사람의 생일로 잘 맞는 점과 서로 조심할 점을 살펴봅니다.</p></div>
+    <div class="card"><div class="ic">✍️</div><h3>작명</h3><p>사주에 모자란 기운을 채워 주는 좋은 이름 세 가지를 골라 드립니다.</p></div>
+    <div class="card"><div class="ic">🌙</div><h3>꿈해몽</h3><p>간밤의 꿈을 전통 해몽과 올해 운에 맞춰 풀어 드립니다.</p></div>
+    <div class="card"><div class="ic">🧧</div><h3>도깨비 부적</h3><p>띠와 바라는 일에 맞춘 부적을 휴대폰 배경화면으로 받아 쓸 수 있습니다.</p></div>
+  </div>
+</div></section>
+
+<section id="gimun"><div class="wrap two">
+  <div>
+    <h2><small>GIMUN DUNGAP</small>기문둔갑이란</h2>
+    <p class="sub" style="margin-bottom:24px">기문둔갑은 동양의 오래된 술법으로, 시간과 방위를 아홉 칸 판(구궁)에 펼쳐 길흉을 살핍니다. 그중 홍연기문은 사람의 생년월일시로 한평생의 운을 보는 방법입니다.</p>
+    <ol class="steps">
+      <li><b>판을 세웁니다</b><br>태어난 때의 기운으로 아홉 칸에 숫자와 문(門), 괘를 놓습니다.</li>
+      <li><b>나의 자리를 찾습니다</b><br>판 위에서 ‘나’를 뜻하는 칸을 찾고, 그 칸의 힘을 봅니다.</li>
+      <li><b>흐름을 읽습니다</b><br>해마다 바뀌는 판과 견주어 좋은 때·조심할 때를 짚습니다.</li>
+    </ol>
+  </div>
+  <div class="board" aria-label="구궁 판 예시">
+    <div><b>巽</b><i>남동</i></div><div><b>離</b><i>남</i></div><div><b>坤</b><i>남서</i></div>
+    <div><b>震</b><i>동</i></div><div class="c"><b>中</b><i>가운데</i></div><div><b>兌</b><i>서</i></div>
+    <div><b>艮</b><i>북동</i></div><div><b>坎</b><i>북</i></div><div><b>乾</b><i>북서</i></div>
+  </div>
+</div></section>
+
+<section id="account" class="alt"><div class="wrap">
+  <h2><small>ACCOUNT</small>계정 안내</h2>
+  <p class="sub">이 페이지는 운세 앱 ‘도깨비 사주’의 공식 소개 페이지입니다.</p>
+  <div class="acct">
+    <img src="../www/img/dokkaebi.jpg" alt="도깨비 사주 로고">
+    <dl>
+      <dt>이름</dt><dd>도깨비 사주 (Dokkaebi Saju)</dd>
+      <dt>계정 성격</dt><dd>기문둔갑 운세 앱 ‘도깨비 사주’를 만들고 운영하는 개인 개발 계정</dd>
+      <dt>하는 일</dt><dd>운세 앱 운영, 매일의 운세 짧은 영상(쇼츠·릴스) 제작</dd>
+      <dt>앱 받기</dt><dd>구글 플레이 스토어에서 ‘도깨비 사주’를 검색하세요</dd>
+      <dt>문의</dt><dd>구글 플레이 스토어 앱 정보의 개발자 연락처</dd>
+    </dl>
+  </div>
+  <p class="note">운세 풀이는 참고용이며, 건강·법률·큰돈에 관한 결정은 전문가와 상의해 주세요.</p>
+</div></section>
+
+<footer><div class="wrap">
+  <p>© 2026 도깨비 사주 · <a href="../www/privacy.html">개인정보 처리방침</a></p>
+  <p>도깨비 그림: 국립중앙박물관 소장 백제 산수귀문전(공공누리 제1유형)</p>
+</div></footer>
+
+</body>
+</html>

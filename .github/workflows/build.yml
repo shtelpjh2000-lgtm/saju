@@ -8,6 +8,7 @@ on:
       - ".github/workflows/shorts.yml"
       - "store/**"
       - "home/**"
+      - "도깨비사주-기문둔갑운세/**"
   workflow_dispatch:
 
 permissions:
