@@ -7,6 +7,7 @@ on:
       - "promo/**"
       - ".github/workflows/shorts.yml"
       - "store/**"
+      - "home/**"
   workflow_dispatch:
 
 permissions:
